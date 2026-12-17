@@ -14,41 +14,44 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { overscroll-behavior-y: none; }
-    .safe-top { padding-top: max(0.875rem, env(safe-area-inset-top)); }
-    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
-    body {
+    html, body {
       margin: 0;
       padding: 0;
-      background-color: #f2ede4;
+      overscroll-behavior-y: none;
+      background-color: #ebe5da;
       color: #1e1e1e;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
-    .font-serif-editorial {
-      font-family: Georgia, "Times New Roman", Times, serif;
-    }
+    .font-serif-editorial { font-family: Georgia, "Times New Roman", Times, serif; }
+    .tabular { font-variant-numeric: tabular-nums; }
 
-    .tabular {
-      font-variant-numeric: tabular-nums;
-    }
+    /* iOS Safe Areas */
+    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
 
-    /* Subtle Ken Burns motion on live hero photo */
+    /* Native mobile scroll — zero scrollbars */
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Auto-hiding header */
+    .header-visible { transform: translateY(0); opacity: 1; }
+    .header-hidden { transform: translateY(-105%); opacity: 0; pointer-events: none; }
+
+    /* Ken Burns subtle live motion */
     @keyframes kenBurns {
       0% { transform: scale(1.0); }
       50% { transform: scale(1.06); }
       100% { transform: scale(1.0); }
     }
-    .ken-burns {
-      animation: kenBurns 16s ease-in-out infinite;
-    }
+    .ken-burns { animation: kenBurns 16s ease-in-out infinite; }
 
     /* Pulsing live dot & defect hotspot pin */
     @keyframes pulseRing {
       0% { transform: scale(0.9); opacity: 0.9; }
-      70% { transform: scale(2.15); opacity: 0; }
-      100% { transform: scale(2.15); opacity: 0; }
+      70% { transform: scale(2.2); opacity: 0; }
+      100% { transform: scale(2.2); opacity: 0; }
     }
     .pulse-ring::after {
       content: "";
@@ -77,89 +80,118 @@
     }
 
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .screen-enter {
-      animation: fadeSlideUp 0.2s ease-out;
-    }
+    .screen-enter { animation: fadeSlideUp 0.2s ease-out; }
 
-    /* Native mobile app scroll feel — zero clunky desktop scrollbars */
-    .no-scrollbar {
-      scrollbar-width: none;
-      -ms-overflow-style: none;
+    /* Before/After range slider invisible overlay */
+    .ba-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: ew-resize;
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    .ba-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      background: transparent;
+      cursor: ew-resize;
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center sm:py-6 sm:px-4 overflow-x-hidden">
+<body class="min-h-screen flex justify-center items-center sm:py-5 sm:px-4 overflow-x-hidden">
 
-  <!-- Main App Shell (Full-bleed on mobile, crisp centered app card on desktop) -->
-  <div class="w-full max-w-[460px] min-h-screen sm:min-h-[780px] sm:max-h-[900px] bg-[#fbfaf7] sm:rounded-[28px] sm:shadow-[0_24px_70px_rgba(30,30,30,0.12)] sm:border sm:border-[#1e1e1e]/10 flex flex-col relative overflow-hidden">
+  <!-- Exact iPhone 15/16 Pro Screen Shell (393x852 on desktop, full-bleed on iPhone) -->
+  <div id="app-shell" class="w-full sm:w-[393px] h-[100dvh] sm:h-[852px] bg-[#fbfaf7] sm:rounded-[40px] sm:shadow-[0_28px_80px_rgba(24,22,19,0.22)] sm:border sm:border-[#1e1e1e]/12 flex flex-col relative overflow-hidden">
 
-    <!-- Sticky App Header -->
-    <header class="sticky top-0 z-30 px-4 sm:px-5 pb-3.5 safe-top bg-[#fbfaf7]/95 backdrop-blur border-b border-[#1e1e1e]/8 flex items-center justify-between gap-2 shrink-0">
+    <!-- Auto-Hiding Top App Bar (hides on scroll down, reappears on scroll up) -->
+    <header id="app-header" class="absolute top-0 left-0 right-0 z-30 px-4 pb-3 safe-top bg-[#fbfaf7]/92 backdrop-blur-md border-b border-[#1e1e1e]/8 flex items-center justify-between gap-2 transition-all duration-300 ease-out header-visible">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-7 h-7 rounded-md bg-[#1e1e1e] text-[#dccba9] flex items-center justify-center font-semibold text-base leading-none shrink-0">+</div>
+        <img src="/images/r-logo.png" alt="Rezt+Relax" class="h-7 w-auto object-contain shrink-0" />
         <div class="min-w-0">
-          <div class="text-xs font-semibold tracking-[0.16em] text-[#1e1e1e] truncate">REZT+RELAX</div>
-          <div class="text-[11px] text-[#736d66] leading-none mt-0.5">Meyer Road</div>
+          <div class="text-xs font-semibold tracking-[0.15em] text-[#1e1e1e] truncate leading-none">REZT+RELAX</div>
+          <div class="text-[11px] text-[#736d66] leading-none mt-1 truncate">18 Meyer Road</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Compact Role Switcher -->
-        <div class="inline-flex items-center bg-[#f0ebe1] rounded-full p-0.5 text-xs">
-          <button id="role-client-btn" onclick="setRole('client')" class="px-2.5 py-1 rounded-full font-medium transition bg-[#1e1e1e] text-[#dccba9]">
-            Client
-          </button>
-          <button id="role-team-btn" onclick="setRole('team')" class="px-2.5 py-1 rounded-full font-medium transition text-[#625d57] hover:text-[#1e1e1e]">
-            Site Team
-          </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Role Toggle -->
+        <div class="inline-flex items-center bg-[#f0ebe1] rounded-full p-0.5 text-[11px]">
+          <button id="role-client-btn" onclick="setRole('client')" class="px-2 py-1 rounded-full font-medium transition bg-[#1e1e1e] text-[#dccba9]">Client</button>
+          <button id="role-team-btn" onclick="setRole('team')" class="px-2 py-1 rounded-full font-medium transition text-[#625d57]">Team</button>
         </div>
 
-        <!-- Profile Button -->
-        <button onclick="openProfileModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] border border-[#1e1e1e]/10 text-xs font-semibold text-[#4a4744] hover:border-[#a8813f] transition flex items-center justify-center" title="Project & Account">
+        <!-- Notification Bell -->
+        <button onclick="openNotificationsModal()" class="relative w-8 h-8 rounded-full bg-[#f0ebe1] hover:bg-[#e5ded1] text-[#1e1e1e] flex items-center justify-center transition" title="Notifications">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notif-badge" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#d9483b] ring-2 ring-[#f0ebe1]"></span>
+        </button>
+
+        <!-- Profile Avatar -->
+        <button onclick="openProfileModal()" class="w-8 h-8 rounded-full bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold flex items-center justify-center shrink-0" title="Account">
           LK
         </button>
       </div>
     </header>
 
-    <!-- Scrollable App Content -->
-    <main id="app-content" class="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-4 sm:px-5 py-4 pb-24">
-      <!-- Rendered dynamically -->
+    <!-- Scrollable Main Viewport (pt-16 leaves room for initial top bar; hides cleanly as you scroll down) -->
+    <main id="app-content" class="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-4 pt-[72px] pb-24">
+      <!-- Dynamic Screen Content -->
     </main>
 
-    <!-- Toast Notification -->
-    <div id="app-toast" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 fixed sm:absolute bottom-20 left-4 right-4 z-40 rounded-xl bg-[#1e1e1e] text-white px-4 py-3 text-xs shadow-xl border border-[#dccba9]/30 flex items-center gap-2.5">
+    <!-- Floating Toast -->
+    <div id="app-toast" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 absolute bottom-[84px] left-4 right-4 z-40 rounded-2xl bg-[#1e1e1e] text-white px-4 py-3 text-xs shadow-2xl border border-[#dccba9]/30 flex items-center gap-2.5">
       <span class="w-2 h-2 rounded-full bg-[#7ee08a] shrink-0"></span>
       <span id="app-toast-text" class="leading-snug"></span>
     </div>
 
+    <!-- iOS Safari Install Hint (only in mobile Safari before Add to Home Screen) -->
+    <div id="ios-install-banner" class="hidden absolute bottom-[84px] left-3 right-3 z-40 rounded-2xl bg-[#1e1e1e] text-white p-3.5 shadow-2xl border border-[#dccba9]/30">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#26231f] border border-[#dccba9]/35 flex items-center justify-center shrink-0 p-1.5">
+            <img src="/images/r-logo.png" alt="R" class="w-full h-full object-contain" />
+          </div>
+          <div class="text-xs leading-snug">
+            <div class="font-semibold text-[#dccba9]">Install on your iPhone</div>
+            <div class="text-white/75 mt-0.5">Tap <strong>Share</strong> below, then <strong>Add to Home Screen</strong>.</div>
+          </div>
+        </div>
+        <button onclick="dismissInstallBanner()" class="text-white/50 hover:text-white text-sm px-1">✕</button>
+      </div>
+    </div>
+
     <!-- Bottom Sheet Modal Overlay -->
-    <div id="modal-backdrop" class="hidden fixed sm:absolute inset-0 z-50 bg-[#1e1e1e]/55 backdrop-blur-[2px] flex items-end justify-center p-3">
-      <div id="modal-card" class="w-full max-h-[88%] overflow-y-auto overflow-x-hidden no-scrollbar bg-[#fbfaf7] text-[#1e1e1e] rounded-[24px] p-5 shadow-2xl border border-[#1e1e1e]/10 screen-enter">
+    <div id="modal-backdrop" class="hidden absolute inset-0 z-50 bg-[#1e1e1e]/60 backdrop-blur-[3px] flex items-end justify-center p-2.5">
+      <div id="modal-card" class="w-full max-h-[90%] overflow-y-auto overflow-x-hidden no-scrollbar bg-[#fbfaf7] text-[#1e1e1e] rounded-[26px] p-4 shadow-2xl border border-[#1e1e1e]/10 screen-enter">
         <!-- Dynamic modal body -->
       </div>
     </div>
 
+    <!-- FULL-SCREEN IMMERSIVE PHOTO & ANNOTATED DEFECT VIEWER -->
+    <div id="fullscreen-viewer" class="hidden absolute inset-0 z-[60] bg-black text-white flex flex-col">
+      <!-- Populated dynamically by JS -->
+    </div>
+
     <!-- Sticky Bottom Tab Navigation -->
-    <nav class="fixed sm:sticky bottom-0 left-0 right-0 z-30 bg-[#fbfaf7]/95 backdrop-blur border-t border-[#1e1e1e]/10 px-2 pt-2 safe-bottom grid grid-cols-4 gap-1 shrink-0">
-      <button onclick="selectTab(0)" id="nav-tab-0" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition">
+    <nav class="absolute bottom-0 left-0 right-0 z-30 bg-[#fbfaf7]/94 backdrop-blur-md border-t border-[#1e1e1e]/10 px-2 pt-2 safe-bottom grid grid-cols-4 gap-1">
+      <button onclick="selectTab(0)" id="nav-tab-0" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="16 7 21 7 21 12"/></svg>
         <span class="text-[11px] font-medium">Progress</span>
       </button>
-      <button onclick="selectTab(1)" id="nav-tab-1" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition">
+      <button onclick="selectTab(1)" id="nav-tab-1" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
         <span class="text-[11px] font-medium">Payments</span>
       </button>
-      <button onclick="selectTab(2)" id="nav-tab-2" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition">
+      <button onclick="selectTab(2)" id="nav-tab-2" class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <span class="text-[11px] font-medium">Defects</span>
+        <span id="nav-defect-dot" class="hidden absolute top-1 right-4 w-2 h-2 rounded-full bg-[#a8813f]"></span>
       </button>
-      <button onclick="selectTab(3)" id="nav-tab-3" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition">
+      <button onclick="selectTab(3)" id="nav-tab-3" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <span class="text-[11px] font-medium">Warranty</span>
       </button>
@@ -167,13 +199,16 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "rezt_relax_super_app_v1";
+    const STORAGE_KEY = "rezt_relax_super_app_v3";
 
     const IMAGES = {
       meyer: "/images/meyer.jpg",
       carpentry: "/images/carpentry.jpg",
       wardrobe: "/images/wardrobe.jpg",
-      kitchen: "/images/kitchen.jpg"
+      kitchen: "/images/kitchen.jpg",
+      before: "/images/before.jpg",
+      rLogo: "/images/r-logo.png",
+      wordmark: "/images/rezt-wordmark.png"
     };
 
     function createInitialState() {
@@ -181,114 +216,45 @@
         activeTab: 0,
         role: "client",
         expandedStageId: null,
+        roomFilter: "All",
+        beforeAfterPct: 50,
         selectedDefectId: 12,
+        viewingDefectDetail: false,
         defectFilter: "all",
+        unreadNotifs: true,
+        notifications: [
+          { id: "n1", tab: 0, title: "24 new site photos uploaded", sub: "Level 2 Exterior & Carpentry · Today 4:12 PM", unread: true },
+          { id: "n2", tab: 1, title: "VO #01 awaiting your approval", sub: "Fluted oak island extension · +$1,850", unread: true },
+          { id: "n3", tab: 2, title: "Defect #12 scheduled for Thursday", sub: "Wardrobe door edge · Site carpenter assigned", unread: true },
+          { id: "n4", tab: 3, title: "CaseTrust-RCMA deposit bond active", sub: "Policy verified under Meyer Road contract", unread: false }
+        ],
+        chatMessages: [
+          { from: "designer", name: "Shawn", time: "2:15 PM", text: "Hi Liam! Carpentry team just finished aligning the fluted walnut living wall. Uploaded today's photos to your live feed." },
+          { from: "client", name: "You", time: "2:28 PM", text: "Looks super clean! Can we double check the Bedroom 2 wardrobe door edge before Thursday?" },
+          { from: "designer", name: "Annie", time: "2:34 PM", text: "Already logged under Defect #12 and assigned to Ah Seng for Thursday 10 AM. No need to come down—we'll upload the close-up once rectified!" }
+        ],
         stages: [
-          {
-            id: 1,
-            name: "Hacking & masonry",
-            status: "completed",
-            weight: 25,
-            date: "Completed 18 Feb",
-            note: "Wet works, floor levelling, and waterproofing flood test passed with zero seepage."
-          },
-          {
-            id: 2,
-            name: "M&E rough-in",
-            status: "completed",
-            weight: 25,
-            date: "Completed 02 Mar",
-            note: "Concealed aircon piping, smart dimmer cabling, and 3-phase DB upgrade certified."
-          },
-          {
-            id: 3,
-            name: "Carpentry install",
-            status: "in_progress",
-            weight: 35,
-            date: "In progress · Est. 20 Mar",
-            note: "Fluted walnut living feature wall and dry kitchen island installed. Level 2 wardrobes fitting today."
-          },
-          {
-            id: 4,
-            name: "Painting & touch-up",
-            status: "pending",
-            weight: 15,
-            date: "Scheduled 22 Mar",
-            note: "Low-VOC Nippon matte finish across all ceilings and walls, followed by chemical wash."
-          }
+          { id: 1, name: "Hacking & masonry", status: "completed", weight: 25, date: "Completed 18 Feb", note: "Wet works, floor levelling, and 48-hour waterproofing ponding test passed with zero seepage." },
+          { id: 2, name: "M&E rough-in", status: "completed", weight: 25, date: "Completed 02 Mar", note: "Concealed aircon piping, smart 3000K dimmer cabling, and 3-phase DB upgrade certified." },
+          { id: 3, name: "Carpentry install", status: "in_progress", weight: 35, date: "In progress · Est. 20 Mar", note: "Fluted walnut living feature wall and dry kitchen island installed. Level 2 wardrobes fitting today." },
+          { id: 4, name: "Painting & touch-up", status: "pending", weight: 15, date: "Scheduled 22 Mar", note: "Low-VOC Nippon matte finish across all ceilings and walls, followed by post-reno chemical wash." }
         ],
         photosCountToday: 24,
         photos: [
-          {
-            id: "p1",
-            src: IMAGES.meyer,
-            title: "Facade & Timber Louvres",
-            level: "Level 2 Exterior",
-            time: "Today · 4:12 PM",
-            caption: "Final timber slat alignment and bronze window trim inspection complete."
-          },
-          {
-            id: "p2",
-            src: IMAGES.carpentry,
-            title: "Living & Travertine Island",
-            level: "Level 1 Lounge",
-            time: "Today · 3:05 PM",
-            caption: "Walnut fluted cabinetry and recessed 3000K linear cove lighting tested."
-          },
-          {
-            id: "p3",
-            src: IMAGES.kitchen,
-            title: "Dry Kitchen & Fluted Oak",
-            level: "Level 1 Kitchen",
-            time: "Today · 1:48 PM",
-            caption: "Honed marble backsplash sealed and champagne mixer tap pressure-checked."
-          },
-          {
-            id: "p4",
-            src: IMAGES.wardrobe,
-            title: "Bedroom 2 Wardrobe Fit",
-            level: "Level 2 Bedroom",
-            time: "Today · 11:20 AM",
-            caption: "Matte taupe laminates and recessed bronze pull handles aligned."
-          }
+          { id: "p1", src: IMAGES.meyer, room: "Exterior", title: "Facade & Timber Louvres", level: "Level 2 Exterior", time: "Today · 4:12 PM", caption: "Final timber slat alignment and bronze window trim inspection complete." },
+          { id: "p2", src: IMAGES.carpentry, room: "Living", title: "Living & Travertine Island", level: "Level 1 Lounge", time: "Today · 3:05 PM", caption: "Walnut fluted cabinetry and recessed 3000K linear cove lighting tested." },
+          { id: "p3", src: IMAGES.kitchen, room: "Kitchen", title: "Dry Kitchen & Fluted Oak", level: "Level 1 Kitchen", time: "Today · 1:48 PM", caption: "Honed marble backsplash sealed and champagne mixer tap pressure-checked." },
+          { id: "p4", src: IMAGES.wardrobe, room: "Bedroom", title: "Bedroom 2 Wardrobe Fit", level: "Level 2 Bedroom", time: "Today · 11:20 AM", caption: "Matte taupe laminates and recessed bronze pull handles aligned." }
         ],
         milestones: [
-          {
-            id: 1,
-            name: "Deposit",
-            amount: 8400,
-            status: "paid",
-            paidDate: "04 Feb 2026",
-            ref: "RR-PAY-88102",
-            deliverables: ["3D perspective drawings & material board", "HDB/MCST permit submission", "CaseTrust-RCMA deposit bond issued"]
-          },
-          {
-            id: 2,
-            name: "Hacking & masonry",
-            amount: 21900,
-            status: "paid",
-            paidDate: "19 Feb 2026",
-            ref: "RR-PAY-88419",
-            deliverables: ["Demolition & haulage clearance", "Waterproofing & 48hr ponding test", "Large-format travertine tiling"]
-          },
-          {
-            id: 3,
-            name: "Carpentry install",
-            amount: 34200,
-            status: "due",
-            paidDate: null,
-            ref: null,
-            deliverables: ["Living fluted walnut wall & cove lighting", "Dry kitchen oak cabinetry & marble top", "Master & Bedroom 2 built-in wardrobes"]
-          },
-          {
-            id: 4,
-            name: "Handover",
-            amount: 12500,
-            status: "upcoming",
-            paidDate: null,
-            ref: null,
-            deliverables: ["Final painting & defect rectification", "Post-renovation deep clean", "Keys & Lifetime Warranty lodgement"]
-          }
+          { id: 1, name: "Deposit", amount: 8400, status: "paid", paidDate: "04 Feb 2026", ref: "RR-PAY-88102", signature: null, deliverables: ["3D perspective drawings & material board", "MCST renovation permit submission", "CaseTrust-RCMA deposit bond issued"] },
+          { id: 2, name: "Hacking & masonry", amount: 21900, status: "paid", paidDate: "19 Feb 2026", ref: "RR-PAY-88419", signature: null, deliverables: ["Demolition & haulage clearance", "Waterproofing & 48hr ponding test", "Large-format travertine tiling"] },
+          { id: 3, name: "Carpentry install", amount: 34200, status: "due", paidDate: null, ref: null, signature: null, deliverables: ["Living fluted walnut wall & cove lighting", "Dry kitchen oak cabinetry & marble top", "Master & Bedroom 2 built-in wardrobes"] },
+          { id: 4, name: "Handover", amount: 12500, status: "upcoming", paidDate: null, ref: null, signature: null, deliverables: ["Final painting & defect rectification", "Post-renovation deep clean", "Keys & Lifetime Warranty lodgement"] }
+        ],
+        variationOrders: [
+          { id: "VO-01", title: "Fluted oak island extension (+450mm)", amount: 1850, status: "pending", note: "Includes honed marble slab top & concealed pop-up socket." },
+          { id: "VO-02", title: "Smart Lutron recessed cove dimmers", amount: 920, status: "approved", note: "Living & dining warm 3000K scene control." }
         ],
         defectsResolvedBase: 11,
         defects: [
@@ -296,10 +262,14 @@
             id: 12,
             room: "Second Bedroom",
             title: "Wardrobe door edge",
+            priority: "Standard",
             desc: "Hairline chip on the wardrobe door edge, second bedroom.",
             status: "in_progress",
             photo: IMAGES.wardrobe,
             pin: { x: 50, y: 48 },
+            notes: [
+              { by: "Shawn (Designer)", time: "Mon, 11:25 AM", text: "Matching walnut veneer edge strip ordered from workshop." }
+            ],
             timeline: [
               { label: "Reported by you", time: "Mon, 9:04 AM", done: true },
               { label: "Assigned to site team", time: "Mon, 11:20 AM", done: true },
@@ -311,10 +281,12 @@
             id: 13,
             room: "Dry Kitchen",
             title: "Island marble seam",
+            priority: "Minor",
             desc: "Slight silicone unevenness along right island backsplash joint.",
             status: "in_progress",
             photo: IMAGES.kitchen,
             pin: { x: 64, y: 56 },
+            notes: [],
             timeline: [
               { label: "Reported by you", time: "Tue, 2:15 PM", done: true },
               { label: "Assigned to site team", time: "Tue, 3:00 PM", done: true },
@@ -326,10 +298,14 @@
             id: 14,
             room: "Living Lounge",
             title: "Cove dimmer flicker",
+            priority: "Urgent",
             desc: "Warm LED strip flickers slightly when dimmed below 15%.",
             status: "resolved",
             photo: IMAGES.carpentry,
             pin: { x: 42, y: 24 },
+            notes: [
+              { by: "Site Electrician", time: "Mon, 1:20 PM", text: "Swapped to 24V constant-voltage flicker-free driver." }
+            ],
             timeline: [
               { label: "Reported by you", time: "Fri, 5:40 PM", done: true },
               { label: "Assigned to electrician", time: "Sat, 9:00 AM", done: true },
@@ -343,7 +319,8 @@
           registered: "14 March 2026",
           designers: "Shawn & Annie",
           property: "18 Meyer Road, Singapore",
-          owner: "Liam Koh"
+          owner: "Liam Koh",
+          claims: []
         }
       };
     }
@@ -357,13 +334,36 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     let state = loadState();
     let toastTimer = null;
+
+    // Auto-hide top bar on scroll down, show on scroll up
+    const contentEl = document.getElementById("app-content");
+    const headerEl = document.getElementById("app-header");
+    let lastScrollTop = 0;
+
+    contentEl.addEventListener("scroll", () => {
+      const st = contentEl.scrollTop;
+      if (st <= 16) {
+        headerEl.classList.remove("header-hidden");
+        headerEl.classList.add("header-visible");
+      } else if (st > lastScrollTop + 8 && st > 48) {
+        headerEl.classList.add("header-hidden");
+        headerEl.classList.remove("header-visible");
+      } else if (st < lastScrollTop - 6) {
+        headerEl.classList.remove("header-hidden");
+        headerEl.classList.add("header-visible");
+      }
+      lastScrollTop = Math.max(0, st);
+    }, { passive: true });
+
+    function showHeader() {
+      headerEl.classList.remove("header-hidden");
+      headerEl.classList.add("header-visible");
+    }
 
     function formatCurrency(n) {
       return "$" + n.toLocaleString("en-US");
@@ -382,7 +382,8 @@
       const resolvedInList = state.defects.filter(d => d.status === "resolved").length;
       return {
         resolved: state.defectsResolvedBase + resolvedInList,
-        total: state.defectsResolvedBase + state.defects.length
+        total: state.defectsResolvedBase + state.defects.length,
+        open: state.defects.filter(d => d.status !== "resolved").length
       };
     }
 
@@ -416,26 +417,30 @@
       saveState();
       renderRoleButtons();
       renderContent();
-      showToast(role === "team" ? "Site Team mode enabled" : "Homeowner view enabled");
+      showToast(role === "team" ? "Site Team controls unlocked" : "Client view active");
     }
 
     function renderRoleButtons() {
       const cBtn = document.getElementById("role-client-btn");
       const tBtn = document.getElementById("role-team-btn");
       if (state.role === "client") {
-        cBtn.className = "px-2.5 py-1 rounded-full font-medium transition bg-[#1e1e1e] text-[#dccba9]";
-        tBtn.className = "px-2.5 py-1 rounded-full font-medium transition text-[#625d57] hover:text-[#1e1e1e]";
+        cBtn.className = "px-2 py-1 rounded-full font-medium transition bg-[#1e1e1e] text-[#dccba9]";
+        tBtn.className = "px-2 py-1 rounded-full font-medium transition text-[#625d57]";
       } else {
-        tBtn.className = "px-2.5 py-1 rounded-full font-medium transition bg-[#1e1e1e] text-[#dccba9]";
-        cBtn.className = "px-2.5 py-1 rounded-full font-medium transition text-[#625d57] hover:text-[#1e1e1e]";
+        tBtn.className = "px-2 py-1 rounded-full font-medium transition bg-[#1e1e1e] text-[#dccba9]";
+        cBtn.className = "px-2 py-1 rounded-full font-medium transition text-[#625d57]";
       }
     }
 
     function selectTab(idx) {
+      if (idx === 2 && state.activeTab === 2) {
+        state.viewingDefectDetail = false;
+      }
       state.activeTab = idx;
       saveState();
+      showHeader();
       renderAll();
-      document.getElementById("app-content").scrollTo({ top: 0, behavior: "smooth" });
+      contentEl.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function resetAppData() {
@@ -443,27 +448,163 @@
       saveState();
       closeModal();
       renderAll();
-      showToast("Demo data reset");
+      showToast("App reset to fresh demo state");
+    }
+
+    function renderBadges() {
+      const notifDot = document.getElementById("notif-badge");
+      const hasUnread = state.notifications.some(n => n.unread);
+      notifDot.classList.toggle("hidden", !hasUnread);
+
+      const defectDot = document.getElementById("nav-defect-dot");
+      defectDot.classList.toggle("hidden", getDefectCounts().open === 0);
     }
 
     function renderBottomNav() {
       for (let i = 0; i < 4; i++) {
         const btn = document.getElementById(`nav-tab-${i}`);
         if (i === state.activeTab) {
-          btn.className = "flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition text-[#a8813f] bg-[#f4f0e9]/80";
+          btn.className = "relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition text-[#a8813f] bg-[#f4f0e9]";
         } else {
-          btn.className = "flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition text-[#736d66] hover:text-[#1e1e1e]";
+          btn.className = "relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition text-[#736d66] hover:text-[#1e1e1e]";
         }
+      }
+      renderBadges();
+    }
+
+    // ==============================================
+    // FULL-SCREEN PHOTO & ANNOTATED DEFECT VIEWER
+    // ==============================================
+    let fsZoomed = false;
+
+    function openFullscreenPhoto(photoId) {
+      fsZoomed = false;
+      const idx = state.photos.findIndex(p => p.id === photoId);
+      const safeIdx = idx >= 0 ? idx : 0;
+      renderFullscreenGallery(safeIdx);
+    }
+
+    function renderFullscreenGallery(idx) {
+      const p = state.photos[idx];
+      const prevIdx = (idx - 1 + state.photos.length) % state.photos.length;
+      const nextIdx = (idx + 1) % state.photos.length;
+      const viewer = document.getElementById("fullscreen-viewer");
+      viewer.innerHTML = `
+        <div class="safe-top px-4 pb-3 flex items-center justify-between bg-gradient-to-b from-black/85 to-transparent z-20">
+          <button onclick="closeFullscreen()" class="w-9 h-9 rounded-full bg-white/15 backdrop-blur flex items-center justify-center text-white text-sm">✕</button>
+          <div class="text-xs font-medium tracking-wider uppercase text-white/80">${idx + 1} / ${state.photos.length} · ${p.level}</div>
+          <button onclick="toggleFsZoom()" class="px-2.5 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-medium text-[#dccba9]">${fsZoomed ? "1×" : "2×"}</button>
+        </div>
+
+        <div class="flex-1 relative flex items-center justify-center overflow-hidden bg-black" onclick="toggleFsZoom()">
+          <img id="fs-img" src="${p.src}" alt="${p.title}" class="w-full h-full object-contain transition-transform duration-300 ${fsZoomed ? "scale-[1.95]" : "scale-100"}" />
+          ${state.photos.length > 1 ? `
+            <button onclick="event.stopPropagation(); renderFullscreenGallery(${prevIdx})" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 border border-white/15 text-white flex items-center justify-center">‹</button>
+            <button onclick="event.stopPropagation(); renderFullscreenGallery(${nextIdx})" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 border border-white/15 text-white flex items-center justify-center">›</button>
+          ` : ""}
+        </div>
+
+        <div class="px-4 pt-3 pb-6 safe-bottom bg-gradient-to-t from-black via-black/90 to-transparent space-y-3 z-20">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm font-semibold text-white">${p.title}</div>
+              <div class="text-xs text-[#dccba9]">${p.time}</div>
+            </div>
+            <p class="text-xs text-white/70 mt-1 leading-relaxed">${p.caption}</p>
+          </div>
+          <button onclick="flagDefectFromPhoto('${p.id}')" class="w-full py-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/15 text-[#dccba9] text-xs font-semibold tracking-wider uppercase transition">
+            Flag Defect on This Photo
+          </button>
+        </div>
+      `;
+      viewer.classList.remove("hidden");
+    }
+
+    function openFullscreenDefect(defectId) {
+      fsZoomed = false;
+      renderFullscreenDefect(defectId);
+    }
+
+    function renderFullscreenDefect(defectId) {
+      const d = state.defects.find(x => x.id === defectId);
+      if (!d) return;
+      const viewer = document.getElementById("fullscreen-viewer");
+      const statusBadge = d.status === "resolved"
+        ? `<span class="px-2 py-0.5 rounded-full bg-[#1f6b32] text-[#b9f6c6] text-[11px] font-semibold">RESOLVED</span>`
+        : `<span class="px-2 py-0.5 rounded-full bg-[#a8813f] text-white text-[11px] font-semibold">IN PROGRESS</span>`;
+
+      viewer.innerHTML = `
+        <div class="safe-top px-4 pb-3 flex items-center justify-between bg-gradient-to-b from-black/85 to-transparent z-20">
+          <button onclick="closeFullscreen()" class="w-9 h-9 rounded-full bg-white/15 backdrop-blur flex items-center justify-center text-white text-sm">✕</button>
+          <div class="text-xs font-semibold tracking-[0.14em] uppercase text-[#dccba9]">DEFECT #${d.id} · ${d.room}</div>
+          <button onclick="toggleDefectFsZoom(${d.id})" class="px-2.5 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-medium text-[#dccba9]">${fsZoomed ? "Reset" : "Zoom Pin"}</button>
+        </div>
+
+        <div class="flex-1 relative flex items-center justify-center overflow-hidden bg-black px-2" onclick="toggleDefectFsZoom(${d.id})">
+          <!-- Wrapper keeps pin locked to exact image coordinates even when zoomed! -->
+          <div class="relative w-full transition-transform duration-300 ease-out" style="transform-origin: ${d.pin.x}% ${d.pin.y}%; transform: scale(${fsZoomed ? 2.05 : 1});">
+            <img src="${d.photo}" alt="${d.title}" class="w-full h-auto max-h-[65vh] object-cover rounded-xl" />
+            <!-- Pulsing Champagne Defect Pin -->
+            <div class="absolute -translate-x-1/2 -translate-y-1/2" style="left: ${d.pin.x}%; top: ${d.pin.y}%;">
+              <div class="relative w-7 h-7 rounded-full bg-[#dccba9] border-2 border-[#1e1e1e] shadow-[0_0_20px_rgba(220,203,169,0.9)] text-[#dccba9] pulse-ring flex items-center justify-center">
+                <div class="w-2.5 h-2.5 rounded-full bg-[#1e1e1e]"></div>
+              </div>
+              <!-- Floating Pin Tag -->
+              <div class="absolute left-1/2 -translate-x-1/2 -top-9 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#1e1e1e]/92 border border-[#dccba9]/60 text-[11px] font-semibold text-[#dccba9] shadow-lg">
+                #${d.id} ${d.title}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-4 pt-3 pb-6 safe-bottom bg-gradient-to-t from-black via-black/95 to-transparent space-y-2.5 z-20">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-sm font-semibold text-white">${d.title}</div>
+            ${statusBadge}
+          </div>
+          <p class="text-xs text-white/80 leading-relaxed">${d.desc}</p>
+          <div class="text-[11px] text-white/45">Tap photo to ${fsZoomed ? "zoom out" : "zoom 2× directly onto defect pin"}</div>
+        </div>
+      `;
+      viewer.classList.remove("hidden");
+    }
+
+    function toggleFsZoom() {
+      fsZoomed = !fsZoomed;
+      const img = document.getElementById("fs-img");
+      if (img) {
+        img.classList.toggle("scale-[1.95]", fsZoomed);
+        img.classList.toggle("scale-100", !fsZoomed);
       }
     }
 
-    // ==========================
+    function toggleDefectFsZoom(defectId) {
+      fsZoomed = !fsZoomed;
+      renderFullscreenDefect(defectId);
+    }
+
+    function closeFullscreen() {
+      document.getElementById("fullscreen-viewer").classList.add("hidden");
+    }
+
+    function flagDefectFromPhoto(photoId) {
+      const p = state.photos.find(x => x.id === photoId);
+      closeFullscreen();
+      selectTab(2);
+      draftPin = { x: 50, y: 50 };
+      draftCustomPhoto = p ? p.src : null;
+      draftPhotoKey = "carpentry";
+      renderNewDefectModal(p ? p.room : null);
+    }
+
+    // ==============================================
     // TAB 1: LIVE SITE PROGRESS
-    // ==========================
+    // ==============================================
     function renderProgressScreen() {
       const pct = computeProgress();
       const hero = state.photos[0];
-      const gallery = state.photos.slice(1);
+      const rooms = ["All", "Living", "Kitchen", "Bedroom", "Exterior"];
+      const filteredPhotos = state.photos.filter(p => state.roomFilter === "All" || p.room === state.roomFilter);
 
       const stagesHtml = state.stages.map(s => {
         const expanded = state.expandedStageId === s.id;
@@ -474,20 +615,18 @@
             <svg class="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 6.5 5 9 9.5 3.5"/></svg>
           </span>`;
         } else if (s.status === "in_progress") {
-          iconHtml = `<span class="w-5 h-5 rounded-full border-2 border-[#a8813f] flex items-center justify-center shrink-0">
-            <span class="w-2 h-2 rounded-full bg-[#a8813f]"></span>
-          </span>`;
+          iconHtml = `<span class="w-5 h-5 rounded-full border-2 border-[#a8813f] flex items-center justify-center shrink-0"><span class="w-2 h-2 rounded-full bg-[#a8813f]"></span></span>`;
         } else {
           iconHtml = `<span class="w-5 h-5 rounded-full bg-[#e6e1d8] shrink-0"></span>`;
           textClass = "text-[#736d66]";
         }
 
         const rightAction = state.role === "team"
-          ? `<button onclick="event.stopPropagation(); cycleStageStatus(${s.id})" class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#f4f0e9] hover:bg-[#dccba9]/45 text-[#7a5c28] border border-[#a8813f]/25 transition">Update</button>`
+          ? `<button onclick="event.stopPropagation(); cycleStageStatus(${s.id})" class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#f4f0e9] text-[#7a5c28] border border-[#a8813f]/25">Update</button>`
           : `<span class="text-sm text-[#736d66]">${expanded ? "−" : "+"}</span>`;
 
         return `
-          <div onclick="toggleStageExpand(${s.id})" class="cursor-pointer rounded-xl px-3 py-2.5 hover:bg-[#f4f0e9]/80 transition">
+          <div onclick="toggleStageExpand(${s.id})" class="cursor-pointer py-2.5 px-1">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
                 ${iconHtml}
@@ -498,49 +637,90 @@
               </div>
               ${rightAction}
             </div>
-            ${expanded ? `
-              <div class="mt-2.5 ml-8 pl-3 border-l-2 border-[#dccba9] text-xs text-[#625d57] leading-relaxed">
-                ${s.note}
-              </div>
-            ` : ""}
+            ${expanded ? `<div class="mt-2 ml-8 pl-3 border-l-2 border-[#dccba9] text-xs text-[#625d57] leading-relaxed">${s.note}</div>` : ""}
           </div>
         `;
       }).join("");
 
       return `
-        <div class="space-y-5 screen-enter">
+        <div class="space-y-4 screen-enter">
+          <!-- Project Title Row -->
           <div class="flex items-end justify-between">
             <div>
-              <div class="text-xs tracking-[0.14em] uppercase text-[#736d66]">YOUR PROJECT</div>
+              <div class="text-[11px] tracking-[0.16em] uppercase text-[#736d66]">LIVE SITE FEED</div>
               <h1 class="text-xl font-semibold text-[#1e1e1e] leading-tight mt-0.5">Meyer Road</h1>
             </div>
             ${state.role === "team" ? `
-              <button onclick="openUploadPhotoModal()" class="px-3 py-1.5 rounded-full bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold hover:bg-[#333] transition">
-                + Upload Photo
-              </button>
+              <button onclick="openUploadPhotoModal()" class="px-3 py-1.5 rounded-full bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold">+ Upload Photo</button>
             ` : `
-              <span class="text-xs text-[#7a5c28] bg-[#f4f0e9] px-2.5 py-1 rounded-full font-medium">Week 6 · On Schedule</span>
+              <span class="text-xs text-[#7a5c28] bg-[#f4f0e9] px-2.5 py-1 rounded-full font-medium">Week 6 · On Track</span>
             `}
           </div>
 
-          <!-- Hero Live Site Photo -->
-          <div onclick="openPhotoLightbox('${hero.id}')" class="relative h-[210px] rounded-2xl overflow-hidden cursor-pointer group shadow-sm bg-[#1e1e1e]">
+          <!-- Hero Live Site Photo (Tap for Full-Screen) -->
+          <div onclick="openFullscreenPhoto('${hero.id}')" class="relative h-[200px] rounded-2xl overflow-hidden cursor-pointer group shadow-sm bg-[#1e1e1e]">
             <img src="${hero.src}" alt="${hero.title}" class="w-full h-full object-cover ken-burns" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20"></div>
             <div class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-xs font-medium tracking-wider">
               <span class="relative w-2 h-2 rounded-full bg-[#ff4d4d] text-[#ff4d4d] pulse-ring"></span>
               LIVE
             </div>
-            <div class="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between text-white">
-              <div>
-                <div class="text-sm font-semibold drop-shadow">${hero.title}</div>
-                <div class="text-xs text-white/80">${hero.time} · ${hero.level}</div>
-              </div>
-              <span class="text-xs bg-white/15 backdrop-blur px-2.5 py-1 rounded-full">Inspect</span>
+            <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur text-white/90 text-[11px]">
+              Tap to expand
+            </div>
+            <div class="absolute bottom-3 left-3.5 right-3.5 text-white">
+              <div class="text-sm font-semibold drop-shadow">${hero.title}</div>
+              <div class="text-xs text-white/80">${hero.time} · ${hero.level}</div>
             </div>
           </div>
 
-          <!-- Overall Progress -->
+          <!-- Quick Action Pills (Designer Chat / Schedule / Materials) -->
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="openChatModal()" class="rounded-2xl bg-white border border-[#1e1e1e]/8 hover:border-[#a8813f]/50 p-3 flex flex-col items-center gap-1.5 transition">
+              <span class="w-8 h-8 rounded-full bg-[#f4f0e9] text-[#7a5c28] flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </span>
+              <span class="text-xs font-medium text-[#1e1e1e]">Designers</span>
+            </button>
+            <button onclick="openScheduleModal()" class="rounded-2xl bg-white border border-[#1e1e1e]/8 hover:border-[#a8813f]/50 p-3 flex flex-col items-center gap-1.5 transition">
+              <span class="w-8 h-8 rounded-full bg-[#f4f0e9] text-[#7a5c28] flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
+              <span class="text-xs font-medium text-[#1e1e1e]">Schedule</span>
+            </button>
+            <button onclick="openMaterialsModal()" class="rounded-2xl bg-white border border-[#1e1e1e]/8 hover:border-[#a8813f]/50 p-3 flex flex-col items-center gap-1.5 transition">
+              <span class="w-8 h-8 rounded-full bg-[#f4f0e9] text-[#7a5c28] flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              </span>
+              <span class="text-xs font-medium text-[#1e1e1e]">Materials</span>
+            </button>
+          </div>
+
+          <!-- Interactive Before / After Transformation Slider -->
+          <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs tracking-[0.14em] uppercase text-[#736d66] font-medium">BEFORE &amp; AFTER</span>
+              <span class="text-[11px] text-[#a8813f] font-medium">Drag slider</span>
+            </div>
+            <div class="relative h-[185px] rounded-xl overflow-hidden select-none bg-[#1e1e1e]">
+              <!-- After Image (Full) -->
+              <img src="${IMAGES.carpentry}" alt="After" class="absolute inset-0 w-full h-full object-cover" />
+              <!-- Before Image (Clipped by slider %) -->
+              <div id="ba-before-layer" class="absolute inset-0 overflow-hidden" style="clip-path: inset(0 ${100 - state.beforeAfterPct}% 0 0);">
+                <img src="${IMAGES.before}" alt="Before" class="w-full h-full object-cover" />
+              </div>
+              <!-- Labels -->
+              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur text-white text-[10px] font-semibold tracking-wider uppercase">Before</span>
+              <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#1e1e1e]/75 backdrop-blur text-[#dccba9] text-[10px] font-semibold tracking-wider uppercase">After</span>
+              <!-- Divider Handle -->
+              <div id="ba-divider" class="absolute top-0 bottom-0 w-0.5 bg-[#dccba9] shadow pointer-events-none" style="left: ${state.beforeAfterPct}%;">
+                <div class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#1e1e1e] border-2 border-[#dccba9] text-[#dccba9] flex items-center justify-center text-xs shadow-lg">⇄</div>
+              </div>
+              <input type="range" min="5" max="95" value="${state.beforeAfterPct}" oninput="updateBeforeAfter(this.value)" class="ba-range absolute inset-0 w-full h-full opacity-0 z-10" aria-label="Before and after slider" />
+            </div>
+          </div>
+
+          <!-- Overall Progress Card -->
           <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-4 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs tracking-[0.14em] uppercase text-[#736d66] font-medium">OVERALL PROGRESS</span>
@@ -554,18 +734,27 @@
             </div>
           </div>
 
-          <!-- Latest Photos -->
+          <!-- Room-by-Room Site Gallery -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs tracking-[0.14em] uppercase text-[#736d66] font-medium">LATEST PHOTOS</span>
+              <span class="text-xs tracking-[0.14em] uppercase text-[#736d66] font-medium">SITE PHOTOS</span>
               <span class="text-xs text-[#a8813f] font-semibold tabular">${state.photosCountToday} today</span>
             </div>
-            <div class="grid grid-cols-3 gap-2.5">
-              ${gallery.map(p => `
-                <button onclick="openPhotoLightbox('${p.id}')" class="relative h-[86px] rounded-xl overflow-hidden group border border-[#1e1e1e]/10 bg-[#1e1e1e]">
+            <div class="flex flex-wrap gap-1.5">
+              ${rooms.map(r => `
+                <button onclick="setRoomFilter('${r}')" class="px-2.5 py-1 rounded-full text-xs transition ${
+                  state.roomFilter === r ? "bg-[#1e1e1e] text-[#dccba9] font-medium" : "bg-[#f0ebe1] text-[#625d57]"
+                }">${r}</button>
+              `).join("")}
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${filteredPhotos.map(p => `
+                <button onclick="openFullscreenPhoto('${p.id}')" class="relative h-[120px] rounded-2xl overflow-hidden group border border-[#1e1e1e]/10 bg-[#1e1e1e] text-left">
                   <img src="${p.src}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-                  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 py-1 text-left">
-                    <div class="text-[11px] text-white truncate">${p.level}</div>
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                  <div class="absolute bottom-2 left-2.5 right-2.5">
+                    <div class="text-xs font-semibold text-white truncate">${p.title}</div>
+                    <div class="text-[10px] text-white/75 truncate">${p.level}</div>
                   </div>
                 </button>
               `).join("")}
@@ -573,6 +762,19 @@
           </div>
         </div>
       `;
+    }
+
+    function updateBeforeAfter(val) {
+      state.beforeAfterPct = Number(val);
+      const layer = document.getElementById("ba-before-layer");
+      const divider = document.getElementById("ba-divider");
+      if (layer) layer.style.clipPath = `inset(0 ${100 - state.beforeAfterPct}% 0 0)`;
+      if (divider) divider.style.left = `${state.beforeAfterPct}%`;
+    }
+
+    function setRoomFilter(r) {
+      state.roomFilter = r;
+      renderContent();
     }
 
     function toggleStageExpand(id) {
@@ -590,34 +792,11 @@
       else s.date = "Scheduled";
       saveState();
       renderContent();
-      showToast(`${s.name} updated to ${s.status.replace("_", " ")}`);
+      showToast(`${s.name} marked ${s.status.replace("_", " ")}`);
     }
 
-    function openPhotoLightbox(photoId) {
-      const p = state.photos.find(x => x.id === photoId) || state.photos[0];
-      openModal(`
-        <div class="space-y-3.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-xs uppercase tracking-[0.12em] text-[#736d66]">${p.level}</div>
-              <h3 class="text-base font-semibold text-[#1e1e1e]">${p.title}</h3>
-            </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center hover:bg-[#e5ded1]">✕</button>
-          </div>
-          <div class="rounded-2xl overflow-hidden bg-[#1e1e1e]">
-            <img src="${p.src}" alt="${p.title}" class="w-full h-[240px] object-cover" />
-          </div>
-          <p class="text-sm text-[#4a4744] leading-relaxed">${p.caption}</p>
-          <div class="flex items-center justify-between pt-2 border-t border-[#1e1e1e]/8 text-xs text-[#736d66]">
-            <span>Uploaded by Site Supervisor</span>
-            <span class="font-medium text-[#1e1e1e]">${p.time}</span>
-          </div>
-        </div>
-      `);
-    }
-
+    // Upload Photo (Team Mode)
     let uploadedPhotoDataUrl = null;
-
     function openUploadPhotoModal() {
       uploadedPhotoDataUrl = null;
       openModal(`
@@ -627,14 +806,14 @@
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
           </div>
           <div class="space-y-2.5 text-xs">
-            <label class="block text-[#625d57] font-medium">Select Photo (optional — uses site camera sample if empty)</label>
-            <input id="up-file" type="file" accept="image/*" onchange="handleSiteFileUpload(event)" class="w-full text-xs text-[#625d57] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#f0ebe1] file:text-[#1e1e1e] hover:file:bg-[#e5ded1]" />
+            <label class="block text-[#625d57] font-medium">Camera / Photo Library</label>
+            <input type="file" accept="image/*" onchange="handleSiteFileUpload(event)" class="w-full text-xs text-[#625d57] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#f0ebe1] file:text-[#1e1e1e]" />
             <label class="block text-[#625d57] font-medium pt-1">Zone / Floor</label>
-            <input id="up-level" type="text" value="Level 2 Master Suite" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-sm text-[#1e1e1e] focus:outline-none focus:border-[#a8813f]" />
-            <label class="block text-[#625d57] font-medium pt-1">Update Note</label>
-            <textarea id="up-note" rows="2" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-sm text-[#1e1e1e] focus:outline-none focus:border-[#a8813f]">Wardrobe soft-close hinges aligned and protective floor sheets laid.</textarea>
+            <input id="up-level" type="text" value="Level 2 Master Suite" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-sm text-[#1e1e1e]" />
+            <label class="block text-[#625d57] font-medium pt-1">Note</label>
+            <textarea id="up-note" rows="2" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-sm text-[#1e1e1e]">Wardrobe soft-close hinges aligned and protective floor sheets laid.</textarea>
           </div>
-          <button onclick="confirmUploadPhoto()" class="w-full py-3 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase hover:bg-[#2d2b28] transition">
+          <button onclick="confirmUploadPhoto()" class="w-full py-3 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
             Post to Client Feed
           </button>
         </div>
@@ -656,7 +835,8 @@
       state.photos.unshift({
         id: "p" + Date.now(),
         src: uploadedPhotoDataUrl || IMAGES.carpentry,
-        title: "Site Progress Update",
+        room: "Living",
+        title: "New Site Update",
         level,
         time: "Just now",
         caption: note
@@ -667,22 +847,24 @@
       showToast("Site photo posted to live feed");
     }
 
-    // ==========================
-    // TAB 2: MILESTONE PAYMENTS
-    // ==========================
+    // ==============================================
+    // TAB 2: MILESTONE PAYMENTS + DIGITAL SIGNATURE + VOs
+    // ==============================================
     function renderMilestonesScreen() {
       const dueMilestone = state.milestones.find(m => m.status === "due");
       const paidCount = state.milestones.filter(m => m.status === "paid").length;
       const activeNum = Math.min(state.milestones.length, paidCount + 1);
+      const voApproved = state.variationOrders.filter(v => v.status === "approved").reduce((a, b) => a + b.amount, 0);
       const totalPaid = state.milestones.filter(m => m.status === "paid").reduce((a, b) => a + b.amount, 0);
-      const totalContract = state.milestones.reduce((a, b) => a + b.amount, 0);
+      const totalContract = state.milestones.reduce((a, b) => a + b.amount, 0) + voApproved;
+      const paidPct = Math.round((totalPaid / totalContract) * 100);
 
       const heroCard = dueMilestone ? `
         <div class="rounded-2xl bg-[#1e1e1e] text-white p-5 space-y-2 shadow-md relative overflow-hidden">
           <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-[#a8813f]/20 blur-xl pointer-events-none"></div>
-          <div class="text-xs tracking-[0.14em] uppercase text-[#dccba9] font-medium">DUE ON COMPLETION OF ${dueMilestone.name.toUpperCase()}</div>
+          <div class="text-[11px] tracking-[0.14em] uppercase text-[#dccba9] font-medium">DUE ON COMPLETION OF ${dueMilestone.name.toUpperCase()}</div>
           <div class="text-3xl font-semibold tabular tracking-tight">${formatCurrency(dueMilestone.amount)}</div>
-          <div class="text-xs text-white/65">Released only after your sign-off</div>
+          <div class="text-xs text-white/65">Released only after your digital sign-off</div>
         </div>
       ` : `
         <div class="rounded-2xl bg-[#1e1e1e] text-white p-5 space-y-2 shadow-md relative overflow-hidden">
@@ -695,48 +877,85 @@
       `;
 
       const listHtml = state.milestones.map(m => {
-        let pill = "";
-        if (m.status === "paid") {
-          pill = `<span class="px-2.5 py-1 rounded-full bg-[#f4f0e9] text-[#625d57] text-xs font-medium tracking-wider">PAID</span>`;
-        } else if (m.status === "due") {
-          pill = `<span class="px-2.5 py-1 rounded-full bg-[#a8813f] text-white text-xs font-medium tracking-wider">DUE</span>`;
-        } else {
-          pill = `<span class="px-2.5 py-1 rounded-full border border-[#1e1e1e]/15 text-[#736d66] text-xs font-medium tracking-wider">UPCOMING</span>`;
-        }
+        const pill = m.status === "paid"
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-[#f4f0e9] text-[#625d57] text-[11px] font-semibold">PAID</span>`
+          : m.status === "due"
+            ? `<span class="px-2.5 py-0.5 rounded-full bg-[#a8813f] text-white text-[11px] font-semibold">DUE</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full border border-[#1e1e1e]/15 text-[#736d66] text-[11px] font-semibold">UPCOMING</span>`;
 
         return `
-          <div onclick="openMilestoneDetail(${m.id})" class="flex items-center justify-between gap-3 py-3.5 px-3 rounded-xl hover:bg-[#f4f0e9]/75 cursor-pointer transition border-b border-[#1e1e1e]/6 last:border-b-0">
+          <div onclick="openMilestoneDetail(${m.id})" class="flex items-center justify-between gap-3 py-3 px-2.5 rounded-xl hover:bg-[#f4f0e9]/75 cursor-pointer transition border-b border-[#1e1e1e]/6 last:border-b-0">
             <div class="min-w-0">
               <div class="text-sm font-medium text-[#1e1e1e] truncate">${m.name}</div>
-              <div class="text-xs text-[#736d66] tabular mt-0.5">${formatCurrency(m.amount)}${m.paidDate ? ` · Paid ${m.paidDate}` : ""}</div>
+              <div class="text-xs text-[#736d66] tabular mt-0.5">${formatCurrency(m.amount)}${m.paidDate ? ` · ${m.paidDate}` : ""}</div>
             </div>
             ${pill}
           </div>
         `;
       }).join("");
 
+      const vosHtml = state.variationOrders.map(vo => `
+        <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold tracking-wider uppercase text-[#736d66]">${vo.id}</div>
+              <div class="text-sm font-semibold text-[#1e1e1e]">${vo.title}</div>
+            </div>
+            <div class="text-sm font-semibold tabular text-[#1e1e1e] shrink-0">+${formatCurrency(vo.amount)}</div>
+          </div>
+          <p class="text-xs text-[#625d57]">${vo.note}</p>
+          ${vo.status === "pending" ? `
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="decideVO('${vo.id}', 'declined')" class="py-2 rounded-xl border border-[#1e1e1e]/15 text-xs font-semibold text-[#625d57]">Decline</button>
+              <button onclick="decideVO('${vo.id}', 'approved')" class="py-2 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold">Approve VO</button>
+            </div>
+          ` : `
+            <div class="text-xs font-semibold ${vo.status === "approved" ? "text-[#1f6b32]" : "text-[#736d66]"} uppercase tracking-wider">
+              ${vo.status === "approved" ? "✓ Approved" : "Declined"}
+            </div>
+          `}
+        </div>
+      `).join("");
+
       return `
         <div class="space-y-4 screen-enter">
           <div class="flex items-center justify-between">
             <div class="text-xs tracking-[0.15em] uppercase text-[#736d66] font-medium">MILESTONE ${activeNum} OF ${state.milestones.length}</div>
-            <span class="text-xs text-[#7a5c28] font-semibold tabular">${formatCurrency(totalPaid)} / ${formatCurrency(totalContract)}</span>
+            <span class="text-xs text-[#7a5c28] font-semibold tabular">${paidPct}% settled</span>
           </div>
 
           ${heroCard}
 
-          <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 px-2 py-1">
+          <!-- Contract Settlement Bar -->
+          <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-[#736d66]">Paid to date</span>
+              <span class="font-semibold tabular text-[#1e1e1e]">${formatCurrency(totalPaid)} / ${formatCurrency(totalContract)}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-[#eae4d9] overflow-hidden">
+              <div class="h-full rounded-full bg-[#a8813f] transition-all duration-500" style="width: ${paidPct}%"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 px-1.5 py-1">
             ${listHtml}
           </div>
 
           ${dueMilestone ? `
             <button onclick="openReleaseSignoffModal(${dueMilestone.id})" class="w-full py-3.5 rounded-xl bg-[#1e1e1e] hover:bg-[#2c2926] text-[#dccba9] text-xs font-semibold tracking-[0.15em] uppercase transition shadow-sm">
-              RELEASE MILESTONE ${dueMilestone.id}
+              SIGN &amp; RELEASE MILESTONE ${dueMilestone.id}
             </button>
           ` : `
-            <button onclick="selectTab(3)" class="w-full py-3.5 rounded-xl bg-[#a8813f] hover:bg-[#8e6c33] text-white text-xs font-semibold tracking-[0.15em] uppercase transition">
+            <button onclick="selectTab(3)" class="w-full py-3.5 rounded-xl bg-[#a8813f] text-white text-xs font-semibold tracking-[0.15em] uppercase">
               VIEW LIFETIME WARRANTY →
             </button>
           `}
+
+          <!-- Variation Orders -->
+          <div class="space-y-2.5 pt-1">
+            <div class="text-xs tracking-[0.14em] uppercase text-[#736d66] font-medium">VARIATION ORDERS</div>
+            ${vosHtml}
+          </div>
 
           <div class="flex items-center justify-center gap-1.5 text-xs text-[#736d66] pt-1">
             <svg class="w-4 h-4 text-[#a8813f]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -746,13 +965,19 @@
       `;
     }
 
+    function decideVO(voId, decision) {
+      const vo = state.variationOrders.find(v => v.id === voId);
+      if (!vo) return;
+      vo.status = decision;
+      saveState();
+      renderContent();
+      showToast(decision === "approved" ? `${voId} approved (+${formatCurrency(vo.amount)})` : `${voId} declined`);
+    }
+
     function openMilestoneDetail(id) {
       const m = state.milestones.find(x => x.id === id);
       if (!m) return;
-      if (m.status === "due") {
-        openReleaseSignoffModal(id);
-        return;
-      }
+      if (m.status === "due") { openReleaseSignoffModal(id); return; }
       openModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between">
@@ -767,31 +992,34 @@
             <span class="text-lg font-semibold tabular text-[#1e1e1e]">${formatCurrency(m.amount)}</span>
           </div>
           <div class="space-y-2">
-            <div class="text-xs font-semibold uppercase tracking-wider text-[#625d57]">Included Deliverables</div>
-            ${m.deliverables.map(d => `
-              <div class="flex items-start gap-2 text-sm text-[#4a4744]">
-                <span class="text-[#a8813f] mt-0.5">✓</span>
-                <span>${d}</span>
-              </div>
-            `).join("")}
+            <div class="text-xs font-semibold uppercase tracking-wider text-[#625d57]">Deliverables</div>
+            ${m.deliverables.map(d => `<div class="flex items-start gap-2 text-xs text-[#4a4744]"><span class="text-[#a8813f]">✓</span><span>${d}</span></div>`).join("")}
           </div>
+          ${m.signature ? `
+            <div class="rounded-xl border border-[#1e1e1e]/10 bg-white p-2.5">
+              <div class="text-[11px] uppercase tracking-wider text-[#736d66] mb-1">Client Signature</div>
+              <img src="${m.signature}" alt="Signature" class="h-14 object-contain" />
+            </div>
+          ` : ""}
           ${m.status === "paid" ? `
             <div class="pt-3 border-t border-[#1e1e1e]/8 flex items-center justify-between text-xs text-[#736d66]">
               <span>Receipt ${m.ref}</span>
               <span class="font-medium text-[#1e1e1e]">Paid ${m.paidDate}</span>
             </div>
-          ` : `
-            <div class="text-xs text-[#736d66] pt-1">Unlocked automatically once the previous milestone is signed off.</div>
-          `}
+          ` : `<div class="text-xs text-[#736d66]">Unlocks once the previous milestone is signed off.</div>`}
         </div>
       `);
     }
 
+    // Digital Signature Canvas for Milestone Sign-Off
+    let sigCanvas = null, sigCtx = null, sigDrawing = false, sigHasStroke = false;
+
     function openReleaseSignoffModal(id) {
       const m = state.milestones.find(x => x.id === id);
       if (!m) return;
+      sigHasStroke = false;
       openModal(`
-        <div class="space-y-4">
+        <div class="space-y-3.5">
           <div class="flex items-center justify-between">
             <div>
               <div class="text-xs uppercase tracking-[0.12em] text-[#a8813f] font-semibold">Client Sign-Off</div>
@@ -800,24 +1028,81 @@
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
           </div>
 
-          <p class="text-xs text-[#625d57] leading-relaxed">
-            Verify that these deliverables match your site progress photos before releasing <strong>${formatCurrency(m.amount)}</strong>:
-          </p>
-
-          <div class="space-y-2">
+          <div class="space-y-1.5">
             ${m.deliverables.map(d => `
-              <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#1e1e1e]/10 cursor-pointer text-xs text-[#1e1e1e]">
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#1e1e1e]/10 cursor-pointer text-xs text-[#1e1e1e]">
                 <input type="checkbox" checked class="mt-0.5 accent-[#a8813f]" />
                 <span>${d}</span>
               </label>
             `).join("")}
           </div>
 
-          <button onclick="confirmReleaseMilestone(${m.id})" class="w-full py-3.5 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase hover:bg-[#2c2926] transition">
+          <!-- Signature Pad -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-[#625d57]">Draw signature to authorise</span>
+              <button onclick="clearSignaturePad()" class="text-[#a8813f] font-medium">Clear</button>
+            </div>
+            <div class="rounded-xl border border-dashed border-[#1e1e1e]/25 bg-white overflow-hidden touch-none">
+              <canvas id="sig-canvas" width="330" height="100" class="w-full h-[100px] block cursor-crosshair"></canvas>
+            </div>
+          </div>
+
+          <button onclick="confirmReleaseMilestone(${m.id})" class="w-full py-3.5 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
             Confirm &amp; Release ${formatCurrency(m.amount)}
           </button>
         </div>
       `);
+      initSignaturePad();
+    }
+
+    function initSignaturePad() {
+      sigCanvas = document.getElementById("sig-canvas");
+      if (!sigCanvas) return;
+      sigCtx = sigCanvas.getContext("2d");
+      sigCtx.strokeStyle = "#1e1e1e";
+      sigCtx.lineWidth = 2.2;
+      sigCtx.lineCap = "round";
+      sigCtx.lineJoin = "round";
+
+      const getPos = (e) => {
+        const rect = sigCanvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return {
+          x: (pt.clientX - rect.left) * (sigCanvas.width / rect.width),
+          y: (pt.clientY - rect.top) * (sigCanvas.height / rect.height)
+        };
+      };
+      const start = (e) => {
+        e.preventDefault();
+        sigDrawing = true;
+        sigHasStroke = true;
+        const p = getPos(e);
+        sigCtx.beginPath();
+        sigCtx.moveTo(p.x, p.y);
+      };
+      const move = (e) => {
+        if (!sigDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        sigCtx.lineTo(p.x, p.y);
+        sigCtx.stroke();
+      };
+      const end = () => { sigDrawing = false; };
+
+      sigCanvas.addEventListener("mousedown", start);
+      sigCanvas.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", end);
+      sigCanvas.addEventListener("touchstart", start, { passive: false });
+      sigCanvas.addEventListener("touchmove", move, { passive: false });
+      sigCanvas.addEventListener("touchend", end);
+    }
+
+    function clearSignaturePad() {
+      if (sigCtx && sigCanvas) {
+        sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+        sigHasStroke = false;
+      }
     }
 
     function confirmReleaseMilestone(id) {
@@ -826,32 +1111,32 @@
       state.milestones[idx].status = "paid";
       state.milestones[idx].paidDate = "Today";
       state.milestones[idx].ref = "RR-PAY-8890" + id;
+      if (sigHasStroke && sigCanvas) {
+        state.milestones[idx].signature = sigCanvas.toDataURL("image/png");
+      }
       if (state.milestones[idx + 1] && state.milestones[idx + 1].status === "upcoming") {
         state.milestones[idx + 1].status = "due";
       }
       saveState();
       closeModal();
       renderContent();
-      showToast(`Milestone ${id} (${formatCurrency(state.milestones[idx].amount)}) released`);
+      showToast(`Milestone ${id} signed & released`);
     }
 
-    // ==========================
-    // TAB 3: DEFECT REPORTING (Native List -> Detail)
-    // ==========================
+    // ==============================================
+    // TAB 3: DEFECT REPORTING (List -> Detail + Full-Screen Annotated Photo + Notes)
+    // ==============================================
     function renderDefectsScreen() {
-      const { resolved, total } = getDefectCounts();
-      const openCount = state.defects.filter(d => d.status !== "resolved").length;
+      const { resolved, total, open } = getDefectCounts();
       const resolvedCount = state.defects.filter(d => d.status === "resolved").length;
 
-      // DETAIL VIEW
       if (state.viewingDefectDetail) {
         const d = state.defects.find(x => x.id === state.selectedDefectId) || state.defects[0];
-        if (!d) {
-          state.viewingDefectDetail = false;
-        } else {
+        if (!d) { state.viewingDefectDetail = false; }
+        else {
           const badgeHtml = d.status === "resolved"
-            ? `<span class="px-2.5 py-0.5 rounded-full bg-[#e6f6e9] text-[#1f6b32] text-xs font-semibold tracking-wider">RESOLVED</span>`
-            : `<span class="px-2.5 py-0.5 rounded-full bg-[#a8813f] text-white text-xs font-semibold tracking-wider">IN PROGRESS</span>`;
+            ? `<span class="px-2.5 py-0.5 rounded-full bg-[#e6f6e9] text-[#1f6b32] text-xs font-semibold">RESOLVED</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full bg-[#a8813f] text-white text-xs font-semibold">IN PROGRESS</span>`;
 
           const timelineHtml = d.timeline.map((step, i) => {
             const isLast = i === d.timeline.length - 1;
@@ -867,25 +1152,41 @@
             `;
           }).join("");
 
+          const notesHtml = (d.notes || []).map(n => `
+            <div class="rounded-xl bg-[#f4f0e9] px-3 py-2 text-xs space-y-0.5">
+              <div class="flex justify-between text-[#736d66]">
+                <span class="font-semibold text-[#1e1e1e]">${n.by}</span>
+                <span>${n.time}</span>
+              </div>
+              <p class="text-[#4a4744]">${n.text}</p>
+            </div>
+          `).join("");
+
           return `
             <div class="space-y-4 screen-enter">
               <div class="flex items-center justify-between gap-2">
-                <button onclick="backToDefectList()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1e1e1e] hover:text-[#a8813f] transition py-1">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                <button onclick="backToDefectList()" class="inline-flex items-center gap-1 text-xs font-semibold text-[#1e1e1e] py-1">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
                   All Defects
                 </button>
                 ${badgeHtml}
               </div>
 
               <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-4 space-y-3.5">
-                <div>
-                  <div class="text-xs tracking-[0.14em] uppercase text-[#736d66]">DEFECT #${d.id} · ${d.room}</div>
-                  <h2 class="text-base font-semibold text-[#1e1e1e] mt-0.5">${d.title}</h2>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-[11px] tracking-[0.14em] uppercase text-[#736d66]">DEFECT #${d.id} · ${d.room}</div>
+                    <h2 class="text-base font-semibold text-[#1e1e1e] mt-0.5">${d.title}</h2>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-[#f4f0e9] text-[#7a5c28] text-[11px] font-medium">${d.priority || "Standard"}</span>
                 </div>
 
-                <!-- Annotated Photo with Hotspot Pin -->
-                <div class="relative h-[205px] rounded-2xl overflow-hidden bg-[#1e1e1e] border border-[#1e1e1e]/10">
+                <!-- Annotated Photo (TAP FOR FULL-SCREEN WITH PIN + 2x ZOOM!) -->
+                <div onclick="openFullscreenDefect(${d.id})" class="relative h-[200px] rounded-2xl overflow-hidden bg-[#1e1e1e] border border-[#1e1e1e]/10 cursor-pointer group">
                   <img src="${d.photo}" alt="${d.title}" class="w-full h-full object-cover" />
+                  <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur text-white text-[11px] font-medium">
+                    Tap for full screen
+                  </div>
                   <div class="absolute -translate-x-1/2 -translate-y-1/2" style="left: ${d.pin.x}%; top: ${d.pin.y}%;">
                     <div class="relative w-6 h-6 rounded-full bg-[#dccba9] border-2 border-[#1e1e1e] shadow-lg text-[#dccba9] pulse-ring flex items-center justify-center">
                       <div class="w-2 h-2 rounded-full bg-[#1e1e1e]"></div>
@@ -896,13 +1197,21 @@
                 <p class="text-sm text-[#4a4744] leading-relaxed">${d.desc}</p>
 
                 <!-- 4-Step Timeline -->
-                <div class="pt-3 border-t border-[#1e1e1e]/8">
-                  ${timelineHtml}
+                <div class="pt-3 border-t border-[#1e1e1e]/8">${timelineHtml}</div>
+
+                <!-- Activity Notes -->
+                <div class="pt-2 border-t border-[#1e1e1e]/8 space-y-2">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-[#736d66]">Activity Notes</div>
+                  ${notesHtml || `<div class="text-xs text-[#736d66]">No comments yet.</div>`}
+                  <div class="flex gap-1.5 pt-1">
+                    <input id="defect-note-input" type="text" placeholder="Add a note for the site team..." class="flex-1 rounded-xl border border-[#1e1e1e]/15 bg-[#fbfaf7] px-3 py-2 text-xs focus:outline-none focus:border-[#a8813f]" />
+                    <button onclick="addDefectNote(${d.id})" class="px-3 py-2 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold">Send</button>
+                  </div>
                 </div>
 
                 ${d.status !== "resolved" ? `
-                  <button onclick="resolveDefect(${d.id})" class="w-full py-3 rounded-xl bg-[#1e1e1e] hover:bg-[#2c2926] text-[#dccba9] text-xs font-semibold tracking-wider uppercase transition">
-                    ${state.role === "team" ? "Mark Rectified & Close Defect" : "Verify & Sign Off Defect"}
+                  <button onclick="resolveDefect(${d.id})" class="w-full py-3 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
+                    ${state.role === "team" ? "Mark Rectified & Close" : "Verify & Sign Off Defect"}
                   </button>
                 ` : ""}
               </div>
@@ -920,43 +1229,31 @@
 
       const segments = [
         { key: "all", label: `All (${state.defects.length})` },
-        { key: "open", label: `Open (${openCount})` },
+        { key: "open", label: `Open (${open})` },
         { key: "resolved", label: `Resolved (${resolvedCount})` }
       ];
-
-      const segmentedBar = `
-        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f0ebe1]">
-          ${segments.map(seg => `
-            <button onclick="setDefectFilter('${seg.key}')" class="py-2 rounded-lg text-xs font-medium transition ${
-              state.defectFilter === seg.key
-                ? "bg-[#1e1e1e] text-[#dccba9] shadow-sm"
-                : "text-[#625d57] hover:text-[#1e1e1e]"
-            }">${seg.label}</button>
-          `).join("")}
-        </div>
-      `;
 
       const cardsHtml = filtered.map(item => {
         const latestDone = [...item.timeline].reverse().find(t => t.done) || item.timeline[0];
         const statusDot = item.status === "resolved"
-          ? `<span class="px-2 py-0.5 rounded-full bg-[#e6f6e9] text-[#1f6b32] text-[11px] font-semibold tracking-wider shrink-0">RESOLVED</span>`
-          : `<span class="px-2 py-0.5 rounded-full bg-[#a8813f]/15 text-[#7a5c28] text-[11px] font-semibold tracking-wider shrink-0">IN PROGRESS</span>`;
+          ? `<span class="px-2 py-0.5 rounded-full bg-[#e6f6e9] text-[#1f6b32] text-[10px] font-semibold">RESOLVED</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-[#a8813f]/15 text-[#7a5c28] text-[10px] font-semibold">IN PROGRESS</span>`;
 
         return `
-          <button onclick="selectDefect(${item.id})" class="w-full text-left rounded-2xl bg-white border border-[#1e1e1e]/8 hover:border-[#a8813f]/50 p-3 flex items-center gap-3.5 transition group">
-            <div class="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-[#1e1e1e] border border-[#1e1e1e]/10">
-              <img src="${item.photo}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          <button onclick="selectDefect(${item.id})" class="w-full text-left rounded-2xl bg-white border border-[#1e1e1e]/8 hover:border-[#a8813f]/50 p-3 flex items-center gap-3 transition group">
+            <div class="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-[#1e1e1e]">
+              <img src="${item.photo}" alt="${item.title}" class="w-full h-full object-cover" />
               <div class="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-[#dccba9] border border-[#1e1e1e]" style="left: ${item.pin.x}%; top: ${item.pin.y}%;"></div>
             </div>
             <div class="flex-1 min-w-0 space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-[#736d66]">#${item.id} · ${item.room}</span>
+                <span class="text-[11px] font-semibold text-[#736d66] truncate">#${item.id} · ${item.room}</span>
                 ${statusDot}
               </div>
               <div class="text-sm font-semibold text-[#1e1e1e] truncate">${item.title}</div>
               <div class="text-xs text-[#736d66] truncate">${latestDone.label} · ${latestDone.time}</div>
             </div>
-            <svg class="w-4 h-4 text-[#a8a29a] group-hover:text-[#1e1e1e] shrink-0 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg class="w-4 h-4 text-[#a8a29a] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
         `;
       }).join("");
@@ -965,65 +1262,77 @@
         <div class="space-y-4 screen-enter">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <div class="text-xs tracking-[0.14em] uppercase text-[#736d66]">THIS PROJECT</div>
+              <div class="text-[11px] tracking-[0.14em] uppercase text-[#736d66]">THIS PROJECT</div>
               <div class="text-base font-semibold text-[#1e1e1e] tabular">${resolved} of ${total} resolved</div>
             </div>
-            <button onclick="openNewDefectModal()" class="px-3.5 py-2 rounded-xl bg-[#1e1e1e] hover:bg-[#2c2926] text-[#dccba9] text-xs font-semibold tracking-wider uppercase transition">
-              + Report Defect
+            <button onclick="openNewDefectModal()" class="px-3.5 py-2 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
+              + Report
             </button>
           </div>
 
-          ${segmentedBar}
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f0ebe1]">
+            ${segments.map(seg => `
+              <button onclick="setDefectFilter('${seg.key}')" class="py-2 rounded-lg text-xs font-medium transition ${
+                state.defectFilter === seg.key ? "bg-[#1e1e1e] text-[#dccba9] shadow-sm" : "text-[#625d57]"
+              }">${seg.label}</button>
+            `).join("")}
+          </div>
 
           <div class="space-y-2.5">
-            ${cardsHtml || `<div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-6 text-center text-xs text-[#736d66]">No defects in this filter.</div>`}
+            ${cardsHtml || `<div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-6 text-center text-xs text-[#736d66]">No defects here.</div>`}
           </div>
         </div>
       `;
     }
 
-    function setDefectFilter(f) {
-      state.defectFilter = f;
-      renderContent();
-    }
-
+    function setDefectFilter(f) { state.defectFilter = f; renderContent(); }
     function selectDefect(id) {
       state.selectedDefectId = id;
       state.viewingDefectDetail = true;
+      showHeader();
       renderContent();
-      document.getElementById("app-content").scrollTo({ top: 0, behavior: "smooth" });
+      contentEl.scrollTo({ top: 0, behavior: "smooth" });
     }
+    function backToDefectList() { state.viewingDefectDetail = false; renderContent(); }
 
-    function backToDefectList() {
-      state.viewingDefectDetail = false;
+    function addDefectNote(id) {
+      const inp = document.getElementById("defect-note-input");
+      const text = inp ? inp.value.trim() : "";
+      if (!text) return;
+      const d = state.defects.find(x => x.id === id);
+      if (!d) return;
+      if (!d.notes) d.notes = [];
+      d.notes.push({ by: state.role === "team" ? "Site Supervisor" : "You", time: "Just now", text });
+      saveState();
       renderContent();
+      showToast("Note posted to defect #" + id);
     }
 
     function resolveDefect(id) {
       const d = state.defects.find(x => x.id === id);
       if (!d) return;
       d.status = "resolved";
-      d.timeline.forEach(t => {
-        t.done = true;
-        if (t.time === "Pending") t.time = "Just now";
-      });
+      d.timeline.forEach(t => { t.done = true; if (t.time === "Pending") t.time = "Just now"; });
       saveState();
-      renderContent();
+      renderAll();
       showToast(`Defect #${id} closed & signed off`);
     }
 
+    // New Defect Composer with Pin-Drop + Camera Upload
     let draftPin = { x: 52, y: 46 };
     let draftPhotoKey = "carpentry";
     let draftCustomPhoto = null;
+    let draftPriority = "Standard";
 
     function openNewDefectModal() {
       draftPin = { x: 52, y: 46 };
       draftPhotoKey = "carpentry";
       draftCustomPhoto = null;
+      draftPriority = "Standard";
       renderNewDefectModal();
     }
 
-    function renderNewDefectModal() {
+    function renderNewDefectModal(prefillRoom) {
       const photoOptions = [
         { key: "carpentry", label: "Living" },
         { key: "kitchen", label: "Kitchen" },
@@ -1031,28 +1340,28 @@
       ];
       const previewSrc = draftCustomPhoto || IMAGES[draftPhotoKey];
       openModal(`
-        <div class="space-y-3.5">
+        <div class="space-y-3">
           <div class="flex items-center justify-between">
             <div>
               <div class="text-xs uppercase tracking-[0.12em] text-[#a8813f] font-semibold">Report Defect</div>
-              <h3 class="text-base font-semibold text-[#1e1e1e]">Tap photo to place pin</h3>
+              <h3 class="text-base font-semibold text-[#1e1e1e]">Tap photo to drop pin</h3>
             </div>
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
             ${photoOptions.map(o => `
-              <button onclick="setDraftPhoto('${o.key}')" class="px-3 py-1 rounded-full text-xs border transition ${
+              <button onclick="setDraftPhoto('${o.key}')" class="px-2.5 py-1 rounded-full text-xs border ${
                 !draftCustomPhoto && draftPhotoKey === o.key ? "bg-[#1e1e1e] text-[#dccba9] border-[#1e1e1e]" : "bg-white text-[#625d57] border-[#1e1e1e]/12"
               }">${o.label}</button>
             `).join("")}
-            <label class="px-3 py-1 rounded-full text-xs border border-[#a8813f]/40 bg-[#f4f0e9] text-[#7a5c28] cursor-pointer hover:bg-[#eae2d3]">
-              Upload Photo
+            <label class="px-2.5 py-1 rounded-full text-xs border border-[#a8813f]/40 bg-[#f4f0e9] text-[#7a5c28] cursor-pointer">
+              Camera / Photo
               <input type="file" accept="image/*" onchange="handleDefectFileUpload(event)" class="hidden" />
             </label>
           </div>
 
-          <div id="pin-drop-area" onclick="placeDraftPin(event)" class="relative h-[170px] rounded-2xl overflow-hidden cursor-crosshair border border-[#1e1e1e]/15 select-none bg-[#1e1e1e]">
+          <div onclick="placeDraftPin(event)" class="relative h-[165px] rounded-2xl overflow-hidden cursor-crosshair border border-[#1e1e1e]/15 select-none bg-[#1e1e1e]">
             <img src="${previewSrc}" alt="Defect photo" class="w-full h-full object-cover pointer-events-none" />
             <div id="draft-pin-marker" class="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none" style="left: ${draftPin.x}%; top: ${draftPin.y}%;">
               <div class="relative w-6 h-6 rounded-full bg-[#dccba9] border-2 border-[#1e1e1e] shadow-lg text-[#dccba9] pulse-ring flex items-center justify-center">
@@ -1061,59 +1370,57 @@
             </div>
           </div>
 
-          <div class="space-y-2.5 text-xs">
-            <input id="def-title" type="text" placeholder="Short title" value="Cabinet alignment gap" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-sm text-[#1e1e1e] focus:outline-none focus:border-[#a8813f]" />
-            <textarea id="def-desc" rows="2" placeholder="Describe the issue..." class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-sm text-[#1e1e1e] focus:outline-none focus:border-[#a8813f]">Slight 2mm gap on upper fluted panel hinge when closed.</textarea>
+          <div class="grid grid-cols-3 gap-1.5">
+            ${["Minor", "Standard", "Urgent"].map(p => `
+              <button onclick="setDraftPriority('${p}')" class="py-1.5 rounded-xl text-xs font-medium border ${
+                draftPriority === p ? "bg-[#1e1e1e] text-[#dccba9] border-[#1e1e1e]" : "bg-white text-[#625d57] border-[#1e1e1e]/12"
+              }">${p}</button>
+            `).join("")}
           </div>
 
-          <button onclick="submitNewDefect()" class="w-full py-3 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase hover:bg-[#2c2926] transition">
+          <div class="space-y-2 text-xs">
+            <input id="def-title" type="text" value="Cabinet alignment gap" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2 text-sm text-[#1e1e1e]" />
+            <textarea id="def-desc" rows="2" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2 text-sm text-[#1e1e1e]">Slight 2mm gap on upper fluted panel hinge when closed.</textarea>
+          </div>
+
+          <button onclick="submitNewDefect('${prefillRoom || ""}')" class="w-full py-3 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
             Log Defect &amp; Notify Site Team
           </button>
         </div>
       `);
     }
 
-    function setDraftPhoto(key) {
-      draftCustomPhoto = null;
-      draftPhotoKey = key;
-      renderNewDefectModal();
-    }
-
+    function setDraftPhoto(key) { draftCustomPhoto = null; draftPhotoKey = key; renderNewDefectModal(); }
+    function setDraftPriority(p) { draftPriority = p; renderNewDefectModal(); }
     function handleDefectFileUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        draftCustomPhoto = reader.result;
-        renderNewDefectModal();
-      };
+      reader.onload = () => { draftCustomPhoto = reader.result; renderNewDefectModal(); };
       reader.readAsDataURL(file);
     }
-
     function placeDraftPin(e) {
       const rect = e.currentTarget.getBoundingClientRect();
       draftPin.x = Math.max(8, Math.min(92, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
       draftPin.y = Math.max(10, Math.min(90, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
       const marker = document.getElementById("draft-pin-marker");
-      if (marker) {
-        marker.style.left = draftPin.x + "%";
-        marker.style.top = draftPin.y + "%";
-      }
+      if (marker) { marker.style.left = draftPin.x + "%"; marker.style.top = draftPin.y + "%"; }
     }
-
-    function submitNewDefect() {
+    function submitNewDefect(prefillRoom) {
       const title = document.getElementById("def-title").value.trim() || "Touch-up requested";
       const desc = document.getElementById("def-desc").value.trim() || "Logged via Super App with photo annotation.";
       const roomMap = { carpentry: "Living Lounge", kitchen: "Dry Kitchen", wardrobe: "Second Bedroom" };
       const nextId = Math.max(...state.defects.map(d => d.id)) + 1;
       state.defects.unshift({
         id: nextId,
-        room: draftCustomPhoto ? "Uploaded Photo" : (roomMap[draftPhotoKey] || "Meyer Road"),
+        room: prefillRoom || (draftCustomPhoto ? "Site Photo" : (roomMap[draftPhotoKey] || "Meyer Road")),
         title,
+        priority: draftPriority,
         desc,
         status: "in_progress",
         photo: draftCustomPhoto || IMAGES[draftPhotoKey],
         pin: { ...draftPin },
+        notes: [],
         timeline: [
           { label: "Reported by you", time: "Just now", done: true },
           { label: "Assigned to site team", time: "Auto-routed", done: true },
@@ -1126,87 +1433,136 @@
       state.viewingDefectDetail = true;
       saveState();
       closeModal();
-      renderContent();
+      renderAll();
       showToast(`Defect #${nextId} logged & assigned`);
     }
 
-    // ==========================
-    // TAB 4: LIFETIME WARRANTY
-    // ==========================
+    // ==============================================
+    // TAB 4: LIFETIME WARRANTY (Official Wordmark + Service Booking)
+    // ==============================================
     function renderWarrantyScreen() {
       const w = state.warranty;
+      const claimsHtml = (w.claims || []).map(c => `
+        <div class="rounded-xl bg-[#f4f0e9] p-3 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-semibold text-[#1e1e1e]">${c.category}</div>
+            <div class="text-[#625d57]">${c.slot}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-[#1e1e1e] text-[#dccba9] text-[10px] font-semibold">BOOKED</span>
+        </div>
+      `).join("");
+
       return `
-        <div class="space-y-5 screen-enter">
+        <div class="space-y-4 screen-enter">
           <div class="text-xs tracking-[0.15em] uppercase text-[#736d66] font-medium">YOUR CERTIFICATE</div>
 
-          <!-- Obsidian Digital Certificate -->
-          <div class="relative rounded-2xl bg-[#1e1e1e] text-white p-5 space-y-5 shadow-lg overflow-hidden cert-sheen border border-[#dccba9]/25">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5 text-xs tracking-[0.16em] text-[#dccba9] font-medium">
-                <span>+</span> REZT+RELAX
-              </div>
-              <div class="inline-flex items-center gap-1.5 text-xs text-[#7ee08a] font-medium">
+          <!-- Official Obsidian Digital Certificate with Rezt+Relax Since 2000 Wordmark -->
+          <div class="relative rounded-2xl bg-[#181715] text-white p-5 space-y-5 shadow-xl overflow-hidden cert-sheen border border-[#dccba9]/25">
+            <div class="flex items-start justify-between gap-2">
+              <img src="${IMAGES.wordmark}" alt="Rezt+Relax Interior Design Since 2000" class="h-10 w-auto object-contain" />
+              <div class="inline-flex items-center gap-1.5 text-[11px] text-[#7ee08a] font-medium shrink-0 pt-0.5">
                 <span class="w-2 h-2 rounded-full bg-[#7ee08a] shadow-[0_0_8px_#7ee08a]"></span>
-                ACTIVE FOR LIFE
+                ACTIVE
               </div>
             </div>
 
             <div>
-              <div class="font-serif-editorial italic text-3xl text-white leading-tight">Lifetime Warranty</div>
-              <div class="text-xs text-white/60 mt-1.5">${w.property}</div>
+              <div class="font-serif-editorial italic text-2xl text-white leading-tight">Lifetime Warranty</div>
+              <div class="text-xs text-white/60 mt-1">${w.property}</div>
             </div>
 
             <div class="grid grid-cols-2 gap-3 pt-4 border-t border-white/12">
               <div>
-                <div class="text-[11px] tracking-[0.14em] uppercase text-white/45">CERTIFICATE</div>
-                <div class="text-xs font-mono text-white mt-1">${w.certId}</div>
+                <div class="text-[10px] tracking-[0.14em] uppercase text-white/45">CERTIFICATE</div>
+                <div class="text-xs font-mono text-white mt-0.5">${w.certId}</div>
               </div>
               <div>
-                <div class="text-[11px] tracking-[0.14em] uppercase text-white/45">TRANSFERS WITH HOME</div>
-                <div class="text-xs font-semibold text-[#dccba9] mt-1">Yes · Full Coverage</div>
+                <div class="text-[10px] tracking-[0.14em] uppercase text-white/45">TRANSFERS WITH HOME</div>
+                <div class="text-xs font-semibold text-[#dccba9] mt-0.5">Yes · Full Coverage</div>
               </div>
-            </div>
-          </div>
-
-          <!-- Coverage Guarantees -->
-          <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-4 space-y-2.5 text-sm text-[#4a4744]">
-            <div class="flex items-start gap-2.5">
-              <span class="text-[#a8813f] font-semibold">—</span>
-              <span>No expiry date, for as long as the mechanism lasts</span>
-            </div>
-            <div class="flex items-start gap-2.5">
-              <span class="text-[#a8813f] font-semibold">—</span>
-              <span>Passes in full to the next owner when you sell</span>
-            </div>
-            <div class="flex items-start gap-2.5">
-              <span class="text-[#a8813f] font-semibold">—</span>
-              <span>Lodged automatically the day your project is handed over</span>
             </div>
           </div>
 
           <!-- Actions -->
-          <div class="grid grid-cols-2 gap-3">
-            <button onclick="downloadCertificate()" class="py-3 rounded-xl bg-[#1e1e1e] hover:bg-[#2c2926] text-[#dccba9] text-xs font-semibold tracking-wider uppercase transition">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="downloadCertificate()" class="py-3 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
               DOWNLOAD PDF
             </button>
-            <button onclick="openShareWarrantyModal()" class="py-3 rounded-xl bg-white hover:bg-[#f4f0e9] text-[#1e1e1e] border border-[#1e1e1e]/15 text-xs font-semibold tracking-wider uppercase transition">
-              SHARE
+            <button onclick="openShareWarrantyModal()" class="py-3 rounded-xl bg-white border border-[#1e1e1e]/15 text-[#1e1e1e] text-xs font-semibold tracking-wider uppercase">
+              SHARE / TRANSFER
             </button>
           </div>
 
+          <!-- Book Warranty Service CTA -->
+          <button onclick="openWarrantyClaimModal()" class="w-full py-3 rounded-xl bg-[#f4f0e9] hover:bg-[#eae2d3] border border-[#a8813f]/30 text-[#7a5c28] text-xs font-semibold tracking-wider uppercase transition">
+            + Book Complimentary Warranty Service
+          </button>
+
+          ${claimsHtml ? `<div class="space-y-2"><div class="text-xs tracking-[0.14em] uppercase text-[#736d66] font-medium">SCHEDULED SERVICES</div>${claimsHtml}</div>` : ""}
+
+          <!-- Guarantees -->
+          <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-4 space-y-2 text-xs text-[#4a4744]">
+            <div class="flex items-start gap-2"><span class="text-[#a8813f] font-semibold">—</span><span>No expiry date, for as long as the mechanism lasts</span></div>
+            <div class="flex items-start gap-2"><span class="text-[#a8813f] font-semibold">—</span><span>Passes in full to the next owner when you sell</span></div>
+            <div class="flex items-start gap-2"><span class="text-[#a8813f] font-semibold">—</span><span>Lodged automatically on handover day</span></div>
+          </div>
+
           <!-- Registration Metadata -->
-          <div class="grid grid-cols-2 gap-3 pt-4 border-t border-[#1e1e1e]/10 text-xs">
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-[#1e1e1e]/10 text-xs">
             <div>
               <div class="tracking-[0.12em] uppercase text-[#736d66]">REGISTERED</div>
-              <div class="font-semibold text-[#1e1e1e] mt-1 text-sm">${w.registered}</div>
+              <div class="font-semibold text-[#1e1e1e] mt-0.5">${w.registered}</div>
             </div>
             <div>
               <div class="tracking-[0.12em] uppercase text-[#736d66]">YOUR DESIGNERS</div>
-              <div class="font-semibold text-[#1e1e1e] mt-1 text-sm">${w.designers}</div>
+              <div class="font-semibold text-[#1e1e1e] mt-0.5">${w.designers}</div>
             </div>
           </div>
         </div>
       `;
+    }
+
+    function openWarrantyClaimModal() {
+      openModal(`
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs uppercase tracking-[0.12em] text-[#a8813f] font-semibold">Lifetime Warranty</div>
+              <h3 class="text-base font-semibold text-[#1e1e1e]">Book Service Visit</h3>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <label class="block text-[#625d57] font-medium">Coverage Item</label>
+            <select id="wc-cat" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-sm">
+              <option>Blum Soft-Close Hinges &amp; Tracks</option>
+              <option>Carpentry &amp; Laminate Alignment</option>
+              <option>Plumbing &amp; Silicone Sealant</option>
+              <option>Electrical &amp; Recessed Lighting</option>
+            </select>
+            <label class="block text-[#625d57] font-medium pt-1">Preferred Slot</label>
+            <select id="wc-slot" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-sm">
+              <option>Next Tuesday · 10:00 AM – 12:00 PM</option>
+              <option>Next Thursday · 2:00 PM – 4:00 PM</option>
+              <option>Next Saturday · 10:00 AM – 12:00 PM</option>
+            </select>
+          </div>
+          <button onclick="submitWarrantyClaim()" class="w-full py-3 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
+            Confirm Free Service Visit
+          </button>
+        </div>
+      `);
+    }
+
+    function submitWarrantyClaim() {
+      const category = document.getElementById("wc-cat").value;
+      const slot = document.getElementById("wc-slot").value;
+      if (!state.warranty.claims) state.warranty.claims = [];
+      state.warranty.claims.unshift({ category, slot });
+      saveState();
+      closeModal();
+      renderContent();
+      showToast("Warranty visit confirmed — technician assigned");
     }
 
     function downloadCertificate() {
@@ -1220,9 +1576,7 @@
         `Homeowner:      ${w.owner}`,
         `Registered:     ${w.registered}`,
         `Designers:      ${w.designers}`,
-        `Transferable:   Yes — passes in full to the next owner`,
-        "",
-        "Protected under CaseTrust-RCMA standards."
+        `Transferable:   Yes — passes in full to the next owner`
       ].join("\n");
       const blob = new Blob([content], { type: "text/plain" });
       const url = URL.createObjectURL(blob);
@@ -1240,19 +1594,17 @@
         <div class="space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-xs uppercase tracking-[0.12em] text-[#a8813f] font-semibold">Warranty Share &amp; Transfer</div>
+              <div class="text-xs uppercase tracking-[0.12em] text-[#a8813f] font-semibold">Warranty Transfer</div>
               <h3 class="text-base font-semibold text-[#1e1e1e]">${w.certId}</h3>
             </div>
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
           </div>
-          <p class="text-xs text-[#625d57] leading-relaxed">
-            Share a verified link with your property agent or incoming homeowner. Transferring ownership keeps lifetime coverage intact.
-          </p>
+          <p class="text-xs text-[#625d57] leading-relaxed">Share a verified link with your property agent or incoming homeowner. Coverage transfers in full.</p>
           <div class="rounded-xl bg-[#f4f0e9] px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
             <span class="font-mono text-[#4a4744] truncate">reztnrelax.com/verify/${w.certId}</span>
             <button onclick="copyVerifyLink()" class="px-3 py-1.5 rounded-lg bg-[#1e1e1e] text-[#dccba9] font-medium shrink-0">Copy</button>
           </div>
-          <button onclick="closeModal(); showToast('Transfer invitation prepared for next owner')" class="w-full py-3 rounded-xl border border-[#1e1e1e]/15 bg-white hover:bg-[#f4f0e9] text-xs font-semibold text-[#1e1e1e] transition">
+          <button onclick="closeModal(); showToast('Transfer invitation prepared')" class="w-full py-3 rounded-xl border border-[#1e1e1e]/15 bg-white text-xs font-semibold text-[#1e1e1e]">
             Initiate Homeowner Transfer
           </button>
         </div>
@@ -1260,26 +1612,158 @@
     }
 
     function copyVerifyLink() {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(`https://reztnrelax.com/verify/${state.warranty.certId}`).catch(() => {});
-      }
+      if (navigator.clipboard) navigator.clipboard.writeText(`https://reztnrelax.com/verify/${state.warranty.certId}`).catch(() => {});
       closeModal();
       showToast("Verification link copied");
+    }
+
+    // ==============================================
+    // GLOBAL SHEETS: CHAT, SCHEDULE, MATERIALS, NOTIFICATIONS, PROFILE
+    // ==============================================
+    function openChatModal() {
+      const msgsHtml = state.chatMessages.map(m => `
+        <div class="flex flex-col ${m.from === "client" ? "items-end" : "items-start"}">
+          <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+            m.from === "client" ? "bg-[#1e1e1e] text-white" : "bg-[#f0ebe1] text-[#1e1e1e]"
+          }">
+            ${m.from !== "client" ? `<div class="text-[10px] font-semibold text-[#7a5c28] mb-0.5">${m.name}</div>` : ""}
+            ${m.text}
+          </div>
+          <span class="text-[10px] text-[#736d66] mt-0.5 px-1">${m.time}</span>
+        </div>
+      `).join("");
+
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-[#1e1e1e]/8">
+            <div>
+              <h3 class="text-sm font-semibold text-[#1e1e1e]">Shawn &amp; Annie</h3>
+              <div class="text-[11px] text-[#1f6b32] flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#1f6b32]"></span> Online · Meyer Road Team</div>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+          </div>
+          <div class="space-y-2.5 max-h-[270px] overflow-y-auto no-scrollbar py-1">
+            ${msgsHtml}
+          </div>
+          <div class="flex gap-1.5 pt-1">
+            <input id="chat-input" type="text" placeholder="Message Shawn & Annie..." class="flex-1 rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-xs focus:outline-none focus:border-[#a8813f]" onkeydown="if(event.key==='Enter') sendChatMessage()" />
+            <button onclick="sendChatMessage()" class="px-3.5 py-2.5 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold">Send</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function sendChatMessage() {
+      const inp = document.getElementById("chat-input");
+      const text = inp ? inp.value.trim() : "";
+      if (!text) return;
+      state.chatMessages.push({ from: "client", name: "You", time: "Just now", text });
+      saveState();
+      openChatModal();
+      setTimeout(() => {
+        state.chatMessages.push({ from: "designer", name: "Shawn", time: "Just now", text: "Noted! I'll check with our site supervisor at Meyer Road and update your feed shortly." });
+        saveState();
+        if (!document.getElementById("modal-backdrop").classList.contains("hidden")) openChatModal();
+      }, 900);
+    }
+
+    function openScheduleModal() {
+      const visits = [
+        { day: "THU 19 MAR", time: "10:00 AM", task: "Defect #12 wardrobe edge rectification", crew: "Carpentry Team" },
+        { day: "FRI 20 MAR", time: "2:00 PM", task: "Kitchen island marble seam & final carpentry check", crew: "Shawn & Supervisor" },
+        { day: "SUN 22 MAR", time: "9:30 AM", task: "Low-VOC Nippon matte painting begins", crew: "Painting Crew" },
+        { day: "SAT 28 MAR", time: "11:00 AM", task: "Joint handover walkthrough & key collection", crew: "Shawn & Annie" }
+      ];
+      openModal(`
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs uppercase tracking-[0.12em] text-[#a8813f] font-semibold">Site Calendar</div>
+              <h3 class="text-base font-semibold text-[#1e1e1e]">Upcoming Visits</h3>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+          </div>
+          <div class="space-y-2.5">
+            ${visits.map(v => `
+              <div class="rounded-xl bg-white border border-[#1e1e1e]/8 p-3 space-y-1">
+                <div class="flex items-center justify-between text-[11px] font-semibold">
+                  <span class="text-[#a8813f]">${v.day}</span>
+                  <span class="text-[#736d66]">${v.time}</span>
+                </div>
+                <div class="text-xs font-semibold text-[#1e1e1e]">${v.task}</div>
+                <div class="text-[11px] text-[#736d66]">${v.crew}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `);
+    }
+
+    function openMaterialsModal() {
+      const specs = [
+        { area: "Living Feature Wall", spec: "Lamitak American Walnut Fluted (WY 5249D)", care: "Wipe with damp microfibre cloth." },
+        { area: "Kitchen & Island", spec: "Honed Roman Travertine & Calacatta Quartz", care: "Re-seal stone every 18 months." },
+        { area: "Bedroom Wardrobes", spec: "Matte Taupe Anti-Fingerprint + Blum Soft-Close", care: "Lifetime mechanism warranty covered." },
+        { area: "Walls & Ceilings", spec: "Nippon Vinilex 5000 Low-VOC · Sail White", care: "Touch-up tin provided at handover." }
+      ];
+      openModal(`
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs uppercase tracking-[0.12em] text-[#a8813f] font-semibold">Material Passport</div>
+              <h3 class="text-base font-semibold text-[#1e1e1e]">Meyer Road Specs</h3>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+          </div>
+          <div class="space-y-2.5">
+            ${specs.map(s => `
+              <div class="rounded-xl bg-white border border-[#1e1e1e]/8 p-3 space-y-1">
+                <div class="text-[11px] uppercase tracking-wider text-[#736d66] font-semibold">${s.area}</div>
+                <div class="text-xs font-semibold text-[#1e1e1e]">${s.spec}</div>
+                <div class="text-[11px] text-[#7a5c28]">Care: ${s.care}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `);
+    }
+
+    function openNotificationsModal() {
+      state.notifications.forEach(n => n.unread = false);
+      saveState();
+      renderBadges();
+      openModal(`
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold text-[#1e1e1e]">Notifications</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+          </div>
+          <div class="space-y-2">
+            ${state.notifications.map(n => `
+              <button onclick="closeModal(); selectTab(${n.tab})" class="w-full text-left rounded-xl bg-white border border-[#1e1e1e]/8 hover:border-[#a8813f]/50 p-3 space-y-0.5 transition">
+                <div class="text-xs font-semibold text-[#1e1e1e]">${n.title}</div>
+                <div class="text-[11px] text-[#736d66]">${n.sub}</div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `);
     }
 
     function openProfileModal() {
       const w = state.warranty;
       openModal(`
         <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-[#1e1e1e] text-[#dccba9] font-semibold text-sm flex items-center justify-center">LK</div>
-              <div>
-                <h3 class="text-base font-semibold text-[#1e1e1e]">${w.owner}</h3>
-                <div class="text-xs text-[#736d66]">${w.property}</div>
-              </div>
+          <div class="rounded-2xl bg-[#181715] p-4 flex items-center justify-between">
+            <img src="${IMAGES.wordmark}" alt="Rezt+Relax" class="h-9 w-auto object-contain" />
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 text-white text-sm flex items-center justify-center">✕</button>
+          </div>
+          <div class="flex items-center gap-3 px-1">
+            <div class="w-10 h-10 rounded-full bg-[#1e1e1e] text-[#dccba9] font-semibold text-sm flex items-center justify-center">LK</div>
+            <div>
+              <h3 class="text-base font-semibold text-[#1e1e1e]">${w.owner}</h3>
+              <div class="text-xs text-[#736d66]">${w.property}</div>
             </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
           </div>
           <div class="rounded-xl bg-[#f4f0e9] p-3.5 space-y-2 text-xs">
             <div class="flex justify-between"><span class="text-[#625d57]">Designers</span><span class="font-medium text-[#1e1e1e]">${w.designers}</span></div>
@@ -1287,23 +1771,18 @@
             <div class="flex justify-between"><span class="text-[#625d57]">Warranty ID</span><span class="font-mono text-[#1e1e1e]">${w.certId}</span></div>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="resetAppData()" class="py-2.5 rounded-xl border border-[#1e1e1e]/15 bg-white hover:bg-[#f4f0e9] text-xs font-semibold text-[#625d57] transition">
-              Reset Demo Data
-            </button>
-            <button onclick="closeModal()" class="py-2.5 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
-              Done
-            </button>
+            <button onclick="resetAppData()" class="py-2.5 rounded-xl border border-[#1e1e1e]/15 bg-white text-xs font-semibold text-[#625d57]">Reset Demo</button>
+            <button onclick="closeModal()" class="py-2.5 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold uppercase tracking-wider">Done</button>
           </div>
         </div>
       `);
     }
 
     function renderContent() {
-      const el = document.getElementById("app-content");
-      if (state.activeTab === 0) el.innerHTML = renderProgressScreen();
-      else if (state.activeTab === 1) el.innerHTML = renderMilestonesScreen();
-      else if (state.activeTab === 2) el.innerHTML = renderDefectsScreen();
-      else el.innerHTML = renderWarrantyScreen();
+      if (state.activeTab === 0) contentEl.innerHTML = renderProgressScreen();
+      else if (state.activeTab === 1) contentEl.innerHTML = renderMilestonesScreen();
+      else if (state.activeTab === 2) contentEl.innerHTML = renderDefectsScreen();
+      else contentEl.innerHTML = renderWarrantyScreen();
     }
 
     function renderAll() {
@@ -1313,40 +1792,23 @@
     }
 
     renderAll();
-  </script>
 
-    <!-- Subtle iOS Safari Install Hint (only visible in mobile Safari before Add to Home Screen) -->
-    <div id="ios-install-banner" class="hidden fixed sm:hidden bottom-20 left-3 right-3 z-40 rounded-2xl bg-[#1e1e1e] text-white p-3.5 shadow-2xl border border-[#dccba9]/30">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-[#2a2723] border border-[#dccba9]/35 flex items-center justify-center text-[#dccba9] font-semibold text-base shrink-0">+</div>
-          <div class="text-xs leading-snug">
-            <div class="font-semibold text-[#dccba9]">Install on your iPhone</div>
-            <div class="text-white/75 mt-0.5">Tap <strong>Share</strong> below, then <strong>Add to Home Screen</strong>.</div>
-          </div>
-        </div>
-        <button onclick="dismissInstallBanner()" class="text-white/50 hover:text-white text-sm px-1">✕</button>
-      </div>
-    </div>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
+    // Service Worker & iOS Install Banner
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
     }
     (function checkIosInstallBanner() {
       const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
-      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-      const dismissed = sessionStorage.getItem('rr_install_dismissed');
-      if (isIos && !isStandalone && !dismissed) {
-        const b = document.getElementById('ios-install-banner');
-        if (b) b.classList.remove('hidden');
+      const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+      if (isIos && !isStandalone && !sessionStorage.getItem("rr_install_dismissed")) {
+        const b = document.getElementById("ios-install-banner");
+        if (b) b.classList.remove("hidden");
       }
     })();
     function dismissInstallBanner() {
-      sessionStorage.setItem('rr_install_dismissed', '1');
-      const b = document.getElementById('ios-install-banner');
-      if (b) b.classList.add('hidden');
+      sessionStorage.setItem("rr_install_dismissed", "1");
+      const b = document.getElementById("ios-install-banner");
+      if (b) b.classList.add("hidden");
     }
   </script>
 </body>

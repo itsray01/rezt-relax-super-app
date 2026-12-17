@@ -1,4 +1,4 @@
-const CACHE_NAME = "rezt-relax-super-app-v1";
+const CACHE_NAME = "rezt-relax-super-app-v2";
 const ASSETS = [
   "/",
   "/index.html",
@@ -6,10 +6,13 @@ const ASSETS = [
   "/apple-touch-icon.png",
   "/icon-192.png",
   "/icon-512.png",
+  "/images/r-logo.png",
+  "/images/rezt-wordmark.png",
   "/images/meyer.jpg",
   "/images/carpentry.jpg",
   "/images/wardrobe.jpg",
-  "/images/kitchen.jpg"
+  "/images/kitchen.jpg",
+  "/images/before.jpg"
 ];
 
 self.addEventListener("install", (event) => {
