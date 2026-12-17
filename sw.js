@@ -1,4 +1,4 @@
-const CACHE_NAME = "rezt-relax-super-app-v2";
+const CACHE_NAME = "rezt-relax-super-app-v3";
 const ASSETS = [
   "/",
   "/index.html",

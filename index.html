@@ -1,57 +1,307 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Rezt+Relax" />
-  <meta name="theme-color" content="#fbfaf7" />
+  <meta id="meta-theme-color" name="theme-color" content="#f9f7f2" />
+  <meta name="color-scheme" content="light dark" />
   <title>Rezt+Relax Super App</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      overscroll-behavior-y: none;
-      background-color: #ebe5da;
-      color: #1e1e1e;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      -webkit-font-smoothing: antialiased;
+    /* ============================================================
+       DESIGN SYSTEM TOKENS (Warm Luxury Editorial · Light & Obsidian)
+       ============================================================ */
+    :root {
+      --outer-bg: #e7e1d5;
+      --bg: #f9f7f2;
+      --surface: #ffffff;
+      --surface-2: #f1ece2;
+      --surface-glass: rgba(249, 247, 242, 0.84);
+      --dock-glass: rgba(255, 255, 255, 0.86);
+      --ink: #1a1917;
+      --ink-secondary: #57524b; /* >= 7.1:1 on #f9f7f2 */
+      --ink-muted: #69635a;     /* >= 5.4:1 on #f9f7f2 */
+      --border: rgba(26, 25, 23, 0.09);
+      --border-strong: rgba(26, 25, 23, 0.16);
+      --accent: #9a7332;        /* >= 4.55:1 on white */
+      --accent-bright: #b68c44;
+      --accent-soft: rgba(154, 115, 50, 0.12);
+      --champagne: #e0cfa9;
+      --obsidian: #161513;
+      --obsidian-2: #22201d;
+      --success-bg: #e5f5e9;
+      --success-ink: #17612a;
+      --danger-bg: #fcebeb;
+      --danger-ink: #a62626;
+      --shadow-card: 0 2px 10px rgba(26, 25, 23, 0.04), 0 1px 2px rgba(26, 25, 23, 0.04);
+      --shadow-dock: 0 10px 30px rgba(26, 25, 23, 0.12), 0 1px 2px rgba(26, 25, 23, 0.06);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      --font-serif: "Cormorant Garamond", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
     }
 
-    .font-serif-editorial { font-family: Georgia, "Times New Roman", Times, serif; }
+    html[data-theme="dark"] {
+      --outer-bg: #0c0b0a;
+      --bg: #121110;
+      --surface: #1b1917;
+      --surface-2: #25221e;
+      --surface-glass: rgba(18, 17, 16, 0.84);
+      --dock-glass: rgba(29, 27, 24, 0.88);
+      --ink: #f6f3ec;
+      --ink-secondary: #c5bdb0; /* >= 9.5:1 on #121110 */
+      --ink-muted: #a69e91;     /* >= 6.5:1 on #121110 */
+      --border: rgba(246, 243, 236, 0.09);
+      --border-strong: rgba(246, 243, 236, 0.18);
+      --accent: #d9bf8e;        /* >= 10.5:1 on #121110 */
+      --accent-bright: #e6cfa4;
+      --accent-soft: rgba(217, 191, 142, 0.14);
+      --champagne: #e0cfa9;
+      --obsidian: #0b0a09;
+      --obsidian-2: #191715;
+      --success-bg: rgba(39, 138, 66, 0.22);
+      --success-ink: #89e89f;
+      --danger-bg: rgba(194, 54, 54, 0.22);
+      --danger-ink: #ff9c9c;
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.32);
+      --shadow-dock: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ============================================================
+       MOBILE-NATIVE BASELINE (Emil Kowalski mobile-native skill)
+       ============================================================ */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--outer-bg);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overscroll-behavior: none;
+      background-color: var(--outer-bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
+    }
+
+    ::selection {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    /* Prevent iOS Safari zoom on input focus (>= 16px) */
+    input, textarea, select {
+      font-size: 16px;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      caret-color: var(--accent);
+    }
+
+    /* Zero 300ms delay & native touch control feel */
+    button, a, [role="button"], .tappable {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: pointer;
+    }
+
+    /* Instant pointer-down press feedback (Apple §1 & Emil) */
+    .pressable {
+      transition: transform 120ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+    }
+    .pressable:active {
+      transform: scale(0.97);
+    }
+
+    /* Expanded invisible 44x44px hit target for compact visual controls */
+    .hit-44 {
+      position: relative;
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Keyboard focus ring */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Capability-gated hover states (never stick on iPhone touch!) */
+    @media (hover: hover) and (pointer: fine) {
+      .hover-lift:hover {
+        transform: translateY(-1px);
+        border-color: var(--border-strong);
+      }
+      .hover-surface:hover {
+        background-color: var(--surface-2);
+      }
+      .hover-img-zoom:hover img {
+        transform: scale(1.03);
+      }
+    }
+
+    /* Typography helpers (Apple §15 optical tracking) */
+    .font-serif-ed {
+      font-family: var(--font-serif);
+      letter-spacing: -0.015em;
+    }
+    .font-mono-data {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .heading-display {
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      text-wrap: balance;
+    }
     .tabular { font-variant-numeric: tabular-nums; }
 
-    /* iOS Safe Areas */
-    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
-    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    /* Surfaces */
+    .app-bg { background-color: var(--bg); }
+    .card-surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+    .surface-muted { background-color: var(--surface-2); }
 
-    /* Native mobile scroll — zero scrollbars */
+    /* iOS Safe Areas */
+    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top, 0px)); }
+    .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px)); }
+
+    /* Hide native scrollbars */
     .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
 
-    /* Auto-hiding header */
-    .header-visible { transform: translateY(0); opacity: 1; }
-    .header-hidden { transform: translateY(-105%); opacity: 0; pointer-events: none; }
-
-    /* Ken Burns subtle live motion */
-    @keyframes kenBurns {
-      0% { transform: scale(1.0); }
-      50% { transform: scale(1.06); }
-      100% { transform: scale(1.0); }
+    /* Auto-hiding header with scroll-edge material (Apple §12) */
+    #app-header {
+      background-color: var(--surface-glass);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      transition: transform 280ms var(--ease-out), opacity 220ms var(--ease-out), border-color 200ms ease, background-color 220ms ease;
     }
-    .ken-burns { animation: kenBurns 16s ease-in-out infinite; }
+    #app-header.header-hidden {
+      transform: translateY(-108%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #app-header.header-at-top {
+      background-color: var(--bg);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-bottom-color: transparent;
+    }
+    #app-header.header-scrolled {
+      border-bottom-color: var(--border);
+    }
+
+    /* Floating frosted iOS dock + soft scroll-edge fade */
+    .dock-edge-mask {
+      background: linear-gradient(to top, var(--bg) 38%, transparent 100%);
+    }
+    .dock-pill {
+      background-color: var(--dock-glass);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-dock);
+    }
+
+    /* Prevent programmatic scroll-into-view from shifting the app shell on iOS */
+    .clip-shell {
+      overflow: clip;
+    }
+
+    /* App shell background push-back when iOS sheet opens (Apple §12 & Gestures) */
+    #shell-stage {
+      transition: transform 420ms var(--ease-drawer), border-radius 420ms var(--ease-drawer);
+      transform-origin: center top;
+      overflow: clip;
+    }
+    #shell-stage.sheet-underlay {
+      transform: scale(0.955) translateY(8px);
+      border-radius: 22px;
+    }
+
+    /* iOS Sheet Transitions (Interruptible — zero keyframes!) */
+    #sheet-backdrop {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 300ms var(--ease-drawer), visibility 0s linear 320ms;
+    }
+    #sheet-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 300ms var(--ease-drawer), visibility 0s linear 0s;
+    }
+    #sheet-panel {
+      transform: translateY(104%);
+      transition: transform 420ms var(--ease-drawer);
+      background-color: var(--bg);
+      border-top: 1px solid var(--border-strong);
+      will-change: transform;
+    }
+    #sheet-backdrop.open #sheet-panel {
+      transform: translateY(0%);
+    }
+    #sheet-panel[data-swiping="true"],
+    #sheet-backdrop[data-swiping="true"],
+    #shell-stage[data-swiping="true"] {
+      transition: none !important;
+    }
+
+    /* Full-Screen Immersive Studio Viewer */
+    #fullscreen-viewer {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.96);
+      pointer-events: none;
+      transition: opacity 240ms var(--ease-out), transform 280ms var(--ease-out), visibility 0s linear 280ms;
+    }
+    #fullscreen-viewer.open {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      pointer-events: auto;
+      transition: opacity 240ms var(--ease-out), transform 280ms var(--ease-out), visibility 0s linear 0s;
+    }
+    #fullscreen-viewer[data-swiping="true"] {
+      transition: none !important;
+    }
 
     /* Pulsing live dot & defect hotspot pin */
     @keyframes pulseRing {
-      0% { transform: scale(0.9); opacity: 0.9; }
-      70% { transform: scale(2.2); opacity: 0; }
-      100% { transform: scale(2.2); opacity: 0; }
+      0% { transform: scale(0.85); opacity: 0.9; }
+      75% { transform: scale(2.25); opacity: 0; }
+      100% { transform: scale(2.25); opacity: 0; }
     }
     .pulse-ring::after {
       content: "";
@@ -59,147 +309,219 @@
       inset: 0;
       border-radius: 9999px;
       border: 2px solid currentColor;
-      animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      animation: pulseRing 2.2s var(--ease-out) infinite;
     }
 
-    /* Warranty certificate diagonal sheen */
+    /* Subtle warranty sheen */
     @keyframes certSheen {
       0% { transform: translateX(-140%) skewX(-24deg); }
-      45%, 100% { transform: translateX(240%) skewX(-24deg); }
+      38%, 100% { transform: translateX(260%) skewX(-24deg); }
     }
     .cert-sheen::after {
       content: "";
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 45%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(220, 203, 169, 0.16), transparent);
-      animation: certSheen 5.5s ease-in-out infinite;
+      inset: 0;
+      width: 42%;
+      background: linear-gradient(90deg, transparent, rgba(224, 207, 169, 0.16), transparent);
+      animation: certSheen 6.5s ease-in-out infinite;
       pointer-events: none;
     }
 
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(8px); }
+    /* Hold-to-Release linear clip-path fill (Emil Kowalski asymmetric gesture) */
+    .hold-btn-fill {
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 200ms var(--ease-out);
+    }
+    .hold-btn.holding .hold-btn-fill {
+      clip-path: inset(0 0 0 0);
+      transition: clip-path 1.15s linear;
+    }
+
+    /* Sliding segmented control thumb */
+    .seg-thumb {
+      transition: transform 240ms var(--ease-out);
+    }
+
+    /* Sonner-inspired tactile toast (interruptible transition) */
+    #app-toast {
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      pointer-events: none;
+      transition: transform 340ms var(--ease-out), opacity 240ms var(--ease-out);
+    }
+    #app-toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* View enter (lightweight, non-blocking) */
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .screen-enter { animation: fadeSlideUp 0.2s ease-out; }
+    .view-enter { animation: viewFade 200ms var(--ease-out); }
 
-    /* Before/After range slider invisible overlay */
-    .ba-range {
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
-      cursor: ew-resize;
+    /* Accessibility: reduced motion & reduced transparency (Apple §14) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 140ms !important;
+      }
+      #shell-stage.sheet-underlay { transform: none !important; }
+      #sheet-panel { transform: none !important; }
+      .view-enter { animation: none !important; }
     }
-    .ba-range::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 36px;
-      height: 36px;
-      background: transparent;
-      cursor: ew-resize;
+    @media (prefers-reduced-transparency: reduce) {
+      #app-header, .dock-pill {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background-color: var(--surface) !important;
+      }
+    }
+
+    /* Print stylesheet: outputs a genuine luxury PDF Warranty Certificate */
+    @media print {
+      body * { visibility: hidden; }
+      #print-certificate, #print-certificate * { visibility: visible; }
+      #print-certificate {
+        position: fixed;
+        inset: 0;
+        display: block !important;
+        background: #ffffff;
+        color: #161513;
+        padding: 40px;
+      }
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center items-center sm:py-5 sm:px-4 overflow-x-hidden">
+<body class="min-h-[100dvh] flex justify-center items-center sm:py-5 sm:px-4 overflow-x-hidden">
 
-  <!-- Exact iPhone 15/16 Pro Screen Shell (393x852 on desktop, full-bleed on iPhone) -->
-  <div id="app-shell" class="w-full sm:w-[393px] h-[100dvh] sm:h-[852px] bg-[#fbfaf7] sm:rounded-[40px] sm:shadow-[0_28px_80px_rgba(24,22,19,0.22)] sm:border sm:border-[#1e1e1e]/12 flex flex-col relative overflow-hidden">
+  <!-- Exact iPhone 15/16 Pro Screen Shell (393x852 on desktop, full-bleed edge-to-edge on iPhone) -->
+  <div id="app-shell" class="w-full sm:w-[393px] h-[100dvh] sm:h-[852px] bg-[#0e0d0c] sm:rounded-[44px] sm:shadow-[0_32px_90px_rgba(18,16,14,0.32)] sm:ring-1 sm:ring-black/15 relative clip-shell">
 
-    <!-- Auto-Hiding Top App Bar (hides on scroll down, reappears on scroll up) -->
-    <header id="app-header" class="absolute top-0 left-0 right-0 z-30 px-4 pb-3 safe-top bg-[#fbfaf7]/92 backdrop-blur-md border-b border-[#1e1e1e]/8 flex items-center justify-between gap-2 transition-all duration-300 ease-out header-visible">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img src="/images/r-logo.png" alt="Rezt+Relax" class="h-7 w-auto object-contain shrink-0" />
-        <div class="min-w-0">
-          <div class="text-xs font-semibold tracking-[0.15em] text-[#1e1e1e] truncate leading-none">REZT+RELAX</div>
-          <div class="text-[11px] text-[#736d66] leading-none mt-1 truncate">18 Meyer Road</div>
-        </div>
-      </div>
+    <!-- Background Stage (scales gently back when an iOS sheet is open) -->
+    <div id="shell-stage" class="w-full h-full app-bg flex flex-col relative clip-shell">
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Role Toggle -->
-        <div class="inline-flex items-center bg-[#f0ebe1] rounded-full p-0.5 text-[11px]">
-          <button id="role-client-btn" onclick="setRole('client')" class="px-2 py-1 rounded-full font-medium transition bg-[#1e1e1e] text-[#dccba9]">Client</button>
-          <button id="role-team-btn" onclick="setRole('team')" class="px-2 py-1 rounded-full font-medium transition text-[#625d57]">Team</button>
-        </div>
-
-        <!-- Notification Bell -->
-        <button onclick="openNotificationsModal()" class="relative w-8 h-8 rounded-full bg-[#f0ebe1] hover:bg-[#e5ded1] text-[#1e1e1e] flex items-center justify-center transition" title="Notifications">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <span id="notif-badge" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#d9483b] ring-2 ring-[#f0ebe1]"></span>
+      <!-- Auto-Hiding Top Bar (slides away cleanly when scrolling down, reveals on scroll up) -->
+      <header id="app-header" class="header-at-top absolute top-0 left-0 right-0 z-30 px-4 pb-2.5 safe-top border-b flex items-center justify-between gap-2">
+        <button onclick="openProjectSwitcher()" aria-label="Project details: Meyer Road" class="flex items-center gap-2.5 min-w-0 min-h-[44px] text-left pressable">
+          <img src="/images/r-logo.png" alt="Rezt+Relax" class="h-7 w-auto object-contain shrink-0" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-1">
+              <span class="text-[15px] font-semibold tracking-[-0.02em] truncate" style="color: var(--ink)">Meyer Road</span>
+              <svg class="w-3.5 h-3.5 shrink-0" style="color: var(--ink-muted)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div id="header-subline" class="text-xs leading-none mt-0.5 truncate" style="color: var(--ink-muted)">Week 6 · Carpentry</div>
+          </div>
         </button>
 
-        <!-- Profile Avatar -->
-        <button onclick="openProfileModal()" class="w-8 h-8 rounded-full bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold flex items-center justify-center shrink-0" title="Account">
-          LK
-        </button>
+        <div class="flex items-center gap-0.5 shrink-0">
+          <!-- Notification Bell (44x44 touch target) -->
+          <button onclick="openNotificationsSheet()" aria-label="Notifications" class="hit-44 pressable rounded-full">
+            <span class="relative w-9 h-9 rounded-full surface-muted flex items-center justify-center" style="color: var(--ink)">
+              <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="notif-badge" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#d9483b] ring-2" style="--tw-ring-color: var(--surface-2)"></span>
+            </span>
+          </button>
+
+          <!-- Account & Mode Avatar (44x44 touch target) -->
+          <button onclick="openProfileSheet()" aria-label="Account, theme, and team mode" class="hit-44 pressable rounded-full">
+            <span id="avatar-circle" class="relative w-9 h-9 rounded-full bg-[#161513] text-[#e0cfa9] text-xs font-semibold flex items-center justify-center ring-1 ring-[#e0cfa9]/30">
+              LK
+              <span id="team-active-dot" class="hidden absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#b68c44] ring-2" style="--tw-ring-color: var(--bg)"></span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Viewport -->
+      <main id="app-content" class="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-4 pt-[76px] pb-28" style="overscroll-behavior: contain;">
+        <!-- Rendered dynamically -->
+      </main>
+
+      <!-- Floating Translucent iOS Bottom Dock + Soft Edge Mask -->
+      <div class="pointer-events-none absolute bottom-0 left-0 right-0 z-30 dock-edge-mask px-3.5 pt-5 safe-bottom">
+        <nav aria-label="Main navigation" class="pointer-events-auto dock-pill rounded-[24px] p-1.5 grid grid-cols-4 gap-1 relative">
+          <!-- Sliding Active Pill -->
+          <div id="dock-slider" class="seg-thumb absolute top-1.5 bottom-1.5 left-1.5 rounded-[18px] surface-muted pointer-events-none" style="width: calc((100% - 12px) / 4);"></div>
+
+          <button onclick="selectTab(0)" id="nav-tab-0" aria-label="Progress" class="relative z-10 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-[18px] pressable">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="16 7 21 7 21 12"/></svg>
+            <span class="text-[11px] font-semibold tracking-[-0.01em]">Progress</span>
+          </button>
+
+          <button onclick="selectTab(1)" id="nav-tab-1" aria-label="Payments" class="relative z-10 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-[18px] pressable">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span class="text-[11px] font-semibold tracking-[-0.01em]">Payments</span>
+          </button>
+
+          <button onclick="selectTab(2)" id="nav-tab-2" aria-label="Defects" class="relative z-10 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-[18px] pressable">
+            <span class="relative">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span id="nav-defect-dot" class="hidden absolute -top-0.5 -right-1.5 w-2 h-2 rounded-full bg-[#b68c44]"></span>
+            </span>
+            <span class="text-[11px] font-semibold tracking-[-0.01em]">Defects</span>
+          </button>
+
+          <button onclick="selectTab(3)" id="nav-tab-3" aria-label="Warranty" class="relative z-10 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-[18px] pressable">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="text-[11px] font-semibold tracking-[-0.01em]">Warranty</span>
+          </button>
+        </nav>
       </div>
-    </header>
-
-    <!-- Scrollable Main Viewport (pt-16 leaves room for initial top bar; hides cleanly as you scroll down) -->
-    <main id="app-content" class="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-4 pt-[72px] pb-24">
-      <!-- Dynamic Screen Content -->
-    </main>
-
-    <!-- Floating Toast -->
-    <div id="app-toast" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 absolute bottom-[84px] left-4 right-4 z-40 rounded-2xl bg-[#1e1e1e] text-white px-4 py-3 text-xs shadow-2xl border border-[#dccba9]/30 flex items-center gap-2.5">
-      <span class="w-2 h-2 rounded-full bg-[#7ee08a] shrink-0"></span>
-      <span id="app-toast-text" class="leading-snug"></span>
     </div>
 
-    <!-- iOS Safari Install Hint (only in mobile Safari before Add to Home Screen) -->
-    <div id="ios-install-banner" class="hidden absolute bottom-[84px] left-3 right-3 z-40 rounded-2xl bg-[#1e1e1e] text-white p-3.5 shadow-2xl border border-[#dccba9]/30">
-      <div class="flex items-start justify-between gap-3">
+    <!-- Tactile Sonner Toast (Interruptible, optional Undo button) -->
+    <div id="app-toast" role="status" aria-live="polite" class="absolute bottom-[92px] left-4 right-4 z-[55] rounded-2xl bg-[#161513] text-[#f6f3ec] px-4 py-3 text-xs shadow-2xl border border-[#e0cfa9]/25 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-[#89e89f] shrink-0"></span>
+        <span id="app-toast-text" class="leading-snug truncate"></span>
+      </div>
+      <button id="app-toast-undo" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-white/15 text-[#e0cfa9] font-semibold text-xs pressable">Undo</button>
+    </div>
+
+    <!-- iOS Safari Install Prompt (Only in mobile Safari before Add to Home Screen) -->
+    <div id="ios-install-banner" class="hidden absolute bottom-[92px] left-3.5 right-3.5 z-40 rounded-2xl bg-[#161513] text-[#f6f3ec] p-3.5 shadow-2xl border border-[#e0cfa9]/25">
+      <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-[#26231f] border border-[#dccba9]/35 flex items-center justify-center shrink-0 p-1.5">
-            <img src="/images/r-logo.png" alt="R" class="w-full h-full object-contain" />
+          <div class="w-10 h-10 rounded-xl bg-[#22201d] border border-[#e0cfa9]/30 flex items-center justify-center shrink-0 p-2">
+            <img src="/images/r-logo.png" alt="Rezt+Relax" class="w-full h-full object-contain" />
           </div>
           <div class="text-xs leading-snug">
-            <div class="font-semibold text-[#dccba9]">Install on your iPhone</div>
+            <div class="font-semibold text-[#e0cfa9]">Install Rezt+Relax on iPhone</div>
             <div class="text-white/75 mt-0.5">Tap <strong>Share</strong> below, then <strong>Add to Home Screen</strong>.</div>
           </div>
         </div>
-        <button onclick="dismissInstallBanner()" class="text-white/50 hover:text-white text-sm px-1">✕</button>
+        <button onclick="dismissInstallBanner()" aria-label="Dismiss install banner" class="hit-44 text-white/60 text-sm">✕</button>
       </div>
     </div>
 
-    <!-- Bottom Sheet Modal Overlay -->
-    <div id="modal-backdrop" class="hidden absolute inset-0 z-50 bg-[#1e1e1e]/60 backdrop-blur-[3px] flex items-end justify-center p-2.5">
-      <div id="modal-card" class="w-full max-h-[90%] overflow-y-auto overflow-x-hidden no-scrollbar bg-[#fbfaf7] text-[#1e1e1e] rounded-[26px] p-4 shadow-2xl border border-[#1e1e1e]/10 screen-enter">
-        <!-- Dynamic modal body -->
+    <!-- iOS GESTURE BOTTOM SHEET (1:1 Drag, Rubber-Band, Velocity Flick, Linked Scrim) -->
+    <div id="sheet-backdrop" class="absolute inset-0 z-50 bg-black/50 flex items-end justify-center" aria-hidden="true">
+      <div id="sheet-panel" role="dialog" aria-modal="true" class="w-full max-h-[89%] rounded-t-[28px] shadow-2xl flex flex-col overflow-hidden">
+        <!-- Drag Handle Area (touch-action: none so browser never hijacks sheet drag) -->
+        <div id="sheet-drag-zone" class="pt-3 pb-2 flex flex-col items-center justify-center shrink-0 cursor-grab active:cursor-grabbing" style="touch-action: none;">
+          <div class="w-10 h-1.5 rounded-full" style="background-color: var(--border-strong)"></div>
+        </div>
+        <div id="sheet-body" class="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-4 pb-6 safe-bottom" style="overscroll-behavior: contain;">
+          <!-- Dynamic Sheet Body -->
+        </div>
       </div>
     </div>
 
-    <!-- FULL-SCREEN IMMERSIVE PHOTO & ANNOTATED DEFECT VIEWER -->
-    <div id="fullscreen-viewer" class="hidden absolute inset-0 z-[60] bg-black text-white flex flex-col">
-      <!-- Populated dynamically by JS -->
+    <!-- IMMERSIVE FULL-SCREEN STUDIO PHOTO & ANNOTATED DEFECT VIEWER -->
+    <div id="fullscreen-viewer" class="absolute inset-0 z-[60] bg-black text-white flex flex-col" aria-hidden="true">
+      <!-- Populated dynamically -->
     </div>
-
-    <!-- Sticky Bottom Tab Navigation -->
-    <nav class="absolute bottom-0 left-0 right-0 z-30 bg-[#fbfaf7]/94 backdrop-blur-md border-t border-[#1e1e1e]/10 px-2 pt-2 safe-bottom grid grid-cols-4 gap-1">
-      <button onclick="selectTab(0)" id="nav-tab-0" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="16 7 21 7 21 12"/></svg>
-        <span class="text-[11px] font-medium">Progress</span>
-      </button>
-      <button onclick="selectTab(1)" id="nav-tab-1" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-        <span class="text-[11px] font-medium">Payments</span>
-      </button>
-      <button onclick="selectTab(2)" id="nav-tab-2" class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <span class="text-[11px] font-medium">Defects</span>
-        <span id="nav-defect-dot" class="hidden absolute top-1 right-4 w-2 h-2 rounded-full bg-[#a8813f]"></span>
-      </button>
-      <button onclick="selectTab(3)" id="nav-tab-3" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span class="text-[11px] font-medium">Warranty</span>
-      </button>
-    </nav>
   </div>
 
+  <!-- Hidden Printable Official PDF Warranty Certificate -->
+  <div id="print-certificate" class="hidden"></div>
+
   <script>
-    const STORAGE_KEY = "rezt_relax_super_app_v3";
+    const STORAGE_KEY = "rezt_relax_super_app_v4";
 
     const IMAGES = {
       meyer: "/images/meyer.jpg",
@@ -213,6 +535,7 @@
 
     function createInitialState() {
       return {
+        theme: "light",
         activeTab: 0,
         role: "client",
         expandedStageId: null,
@@ -221,27 +544,26 @@
         selectedDefectId: 12,
         viewingDefectDetail: false,
         defectFilter: "all",
-        unreadNotifs: true,
         notifications: [
-          { id: "n1", tab: 0, title: "24 new site photos uploaded", sub: "Level 2 Exterior & Carpentry · Today 4:12 PM", unread: true },
-          { id: "n2", tab: 1, title: "VO #01 awaiting your approval", sub: "Fluted oak island extension · +$1,850", unread: true },
-          { id: "n3", tab: 2, title: "Defect #12 scheduled for Thursday", sub: "Wardrobe door edge · Site carpenter assigned", unread: true },
-          { id: "n4", tab: 3, title: "CaseTrust-RCMA deposit bond active", sub: "Policy verified under Meyer Road contract", unread: false }
+          { id: "n1", tab: 0, title: "24 site photos uploaded today", sub: "Level 2 Exterior & Carpentry · 4:12 PM", unread: true },
+          { id: "n2", tab: 1, title: "VO-01 awaiting your approval", sub: "Fluted oak island extension · +$1,850", unread: true },
+          { id: "n3", tab: 2, title: "Defect #12 scheduled for Thursday", sub: "Second Bedroom wardrobe · Site carpenter assigned", unread: true },
+          { id: "n4", tab: 3, title: "CaseTrust-RCMA bond active", sub: "Deposit protection verified for Meyer Road", unread: false }
         ],
         chatMessages: [
-          { from: "designer", name: "Shawn", time: "2:15 PM", text: "Hi Liam! Carpentry team just finished aligning the fluted walnut living wall. Uploaded today's photos to your live feed." },
-          { from: "client", name: "You", time: "2:28 PM", text: "Looks super clean! Can we double check the Bedroom 2 wardrobe door edge before Thursday?" },
-          { from: "designer", name: "Annie", time: "2:34 PM", text: "Already logged under Defect #12 and assigned to Ah Seng for Thursday 10 AM. No need to come down—we'll upload the close-up once rectified!" }
+          { from: "designer", name: "Shawn", time: "2:15 PM", text: "Hi Liam! Carpentry crew finished aligning the fluted walnut living wall. Just uploaded today's photos to your live feed." },
+          { from: "client", name: "You", time: "2:28 PM", text: "Looks super clean! Can we check the Bedroom 2 wardrobe door edge before Thursday?" },
+          { from: "designer", name: "Annie", time: "2:34 PM", text: "Logged under Defect #12 and booked Ah Seng for Thursday 10 AM. We'll post the close-up once rectified so you don't have to drive down." }
         ],
         stages: [
-          { id: 1, name: "Hacking & masonry", status: "completed", weight: 25, date: "Completed 18 Feb", note: "Wet works, floor levelling, and 48-hour waterproofing ponding test passed with zero seepage." },
-          { id: 2, name: "M&E rough-in", status: "completed", weight: 25, date: "Completed 02 Mar", note: "Concealed aircon piping, smart 3000K dimmer cabling, and 3-phase DB upgrade certified." },
-          { id: 3, name: "Carpentry install", status: "in_progress", weight: 35, date: "In progress · Est. 20 Mar", note: "Fluted walnut living feature wall and dry kitchen island installed. Level 2 wardrobes fitting today." },
-          { id: 4, name: "Painting & touch-up", status: "pending", weight: 15, date: "Scheduled 22 Mar", note: "Low-VOC Nippon matte finish across all ceilings and walls, followed by post-reno chemical wash." }
+          { id: 1, name: "Hacking & masonry", status: "completed", weight: 25, date: "Completed 18 Feb", cert: "48hr waterproofing ponding test: Passed", note: "Demolition cleared, floor screed levelled, and wet-area waterproofing passed zero-seepage inspection." },
+          { id: 2, name: "M&E rough-in", status: "completed", weight: 25, date: "Completed 02 Mar", cert: "LEW electrical safety check: Certified", note: "Concealed aircon copper piping, smart 3000K dimmer cabling, and 3-phase DB board tested." },
+          { id: 3, name: "Carpentry install", status: "in_progress", weight: 35, date: "In progress · Est. 20 Mar", cert: "Workshop QA passed · Installing Level 2", note: "Fluted walnut living feature wall and dry kitchen island installed. Level 2 wardrobes fitting today." },
+          { id: 4, name: "Painting & touch-up", status: "pending", weight: 15, date: "Scheduled 22 Mar", cert: "Nippon Vinilex 5000 Low-VOC", note: "Two-coat matte finish across walls and ceilings, followed by chemical wash and joint handover." }
         ],
         photosCountToday: 24,
         photos: [
-          { id: "p1", src: IMAGES.meyer, room: "Exterior", title: "Facade & Timber Louvres", level: "Level 2 Exterior", time: "Today · 4:12 PM", caption: "Final timber slat alignment and bronze window trim inspection complete." },
+          { id: "p1", src: IMAGES.meyer, room: "Exterior", title: "Facade & Timber Louvres", level: "Level 2 Exterior", time: "Today · 4:12 PM", caption: "Timber slat alignment and bronze window trim inspection complete." },
           { id: "p2", src: IMAGES.carpentry, room: "Living", title: "Living & Travertine Island", level: "Level 1 Lounge", time: "Today · 3:05 PM", caption: "Walnut fluted cabinetry and recessed 3000K linear cove lighting tested." },
           { id: "p3", src: IMAGES.kitchen, room: "Kitchen", title: "Dry Kitchen & Fluted Oak", level: "Level 1 Kitchen", time: "Today · 1:48 PM", caption: "Honed marble backsplash sealed and champagne mixer tap pressure-checked." },
           { id: "p4", src: IMAGES.wardrobe, room: "Bedroom", title: "Bedroom 2 Wardrobe Fit", level: "Level 2 Bedroom", time: "Today · 11:20 AM", caption: "Matte taupe laminates and recessed bronze pull handles aligned." }
@@ -263,10 +585,10 @@
             room: "Second Bedroom",
             title: "Wardrobe door edge",
             priority: "Standard",
-            desc: "Hairline chip on the wardrobe door edge, second bedroom.",
+            desc: "Hairline chip along the inner walnut door edge next to the bronze handle.",
             status: "in_progress",
             photo: IMAGES.wardrobe,
-            pin: { x: 50, y: 48 },
+            pin: { x: 49, y: 49 },
             notes: [
               { by: "Shawn (Designer)", time: "Mon, 11:25 AM", text: "Matching walnut veneer edge strip ordered from workshop." }
             ],
@@ -282,7 +604,7 @@
             room: "Dry Kitchen",
             title: "Island marble seam",
             priority: "Minor",
-            desc: "Slight silicone unevenness along right island backsplash joint.",
+            desc: "Slight silicone unevenness along the right island backsplash joint.",
             status: "in_progress",
             photo: IMAGES.kitchen,
             pin: { x: 64, y: 56 },
@@ -318,7 +640,7 @@
           certId: "RR-2026-04817",
           registered: "14 March 2026",
           designers: "Shawn & Annie",
-          property: "18 Meyer Road, Singapore",
+          property: "Meyer Road, District 15",
           owner: "Liam Koh",
           claims: []
         }
@@ -332,39 +654,204 @@
       } catch (e) {}
       return createInitialState();
     }
-
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     let state = loadState();
     let toastTimer = null;
+    let undoCallback = null;
 
-    // Auto-hide top bar on scroll down, show on scroll up
+    // Subtle Web Haptic / Audio-Haptic fallback where supported
+    function haptic(ms = 12) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+    }
+
+    // Apply Theme + Sync iOS Status Bar Color
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      const meta = document.getElementById("meta-theme-color");
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#121110" : "#f9f7f2");
+      saveState();
+    }
+    applyTheme(state.theme || "light");
+
+    // ============================================================
+    // AUTO-HIDING HEADER (Apple scroll-edge material)
+    // ============================================================
     const contentEl = document.getElementById("app-content");
     const headerEl = document.getElementById("app-header");
     let lastScrollTop = 0;
 
     contentEl.addEventListener("scroll", () => {
       const st = contentEl.scrollTop;
-      if (st <= 16) {
-        headerEl.classList.remove("header-hidden");
-        headerEl.classList.add("header-visible");
-      } else if (st > lastScrollTop + 8 && st > 48) {
-        headerEl.classList.add("header-hidden");
-        headerEl.classList.remove("header-visible");
-      } else if (st < lastScrollTop - 6) {
-        headerEl.classList.remove("header-hidden");
-        headerEl.classList.add("header-visible");
+      if (st <= 14) {
+        headerEl.classList.remove("header-hidden", "header-scrolled");
+        headerEl.classList.add("header-at-top");
+      } else {
+        headerEl.classList.remove("header-at-top");
+        headerEl.classList.add("header-scrolled");
+        if (st > lastScrollTop + 8 && st > 54) {
+          headerEl.classList.add("header-hidden");
+        } else if (st < lastScrollTop - 6) {
+          headerEl.classList.remove("header-hidden");
+        }
       }
       lastScrollTop = Math.max(0, st);
     }, { passive: true });
 
-    function showHeader() {
+    function revealHeader() {
       headerEl.classList.remove("header-hidden");
-      headerEl.classList.add("header-visible");
+      if (contentEl.scrollTop <= 14) {
+        headerEl.classList.add("header-at-top");
+        headerEl.classList.remove("header-scrolled");
+      }
     }
 
+    // ============================================================
+    // SONNER-STYLE TOAST WITH OPTIONAL UNDO
+    // ============================================================
+    function showToast(msg, onUndo = null) {
+      const el = document.getElementById("app-toast");
+      const txt = document.getElementById("app-toast-text");
+      const undoBtn = document.getElementById("app-toast-undo");
+      txt.textContent = msg;
+      undoCallback = onUndo;
+      if (onUndo) {
+        undoBtn.classList.remove("hidden");
+        undoBtn.onclick = () => {
+          const fn = undoCallback;
+          undoCallback = null;
+          el.classList.remove("show");
+          if (fn) fn();
+        };
+      } else {
+        undoBtn.classList.add("hidden");
+      }
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, onUndo ? 4200 : 2800);
+    }
+
+    // ============================================================
+    // iOS GESTURE BOTTOM SHEET ENGINE (1:1 drag + rubberband + flick)
+    // ============================================================
+    const sheetBackdrop = document.getElementById("sheet-backdrop");
+    const sheetPanel = document.getElementById("sheet-panel");
+    const sheetBody = document.getElementById("sheet-body");
+    const sheetDragZone = document.getElementById("sheet-drag-zone");
+    const shellStage = document.getElementById("shell-stage");
+
+    function rubberband(overshoot, dim = 320, c = 0.55) {
+      return (overshoot * dim * c) / (dim + c * Math.abs(overshoot));
+    }
+
+    function openSheet(html) {
+      sheetBody.innerHTML = html;
+      sheetPanel.style.transform = "";
+      sheetBackdrop.style.opacity = "";
+      shellStage.style.transform = "";
+      sheetBackdrop.classList.add("open");
+      sheetBackdrop.setAttribute("aria-hidden", "false");
+      shellStage.classList.add("sheet-underlay");
+      haptic(8);
+    }
+
+    function closeSheet() {
+      sheetPanel.removeAttribute("data-swiping");
+      sheetBackdrop.removeAttribute("data-swiping");
+      shellStage.removeAttribute("data-swiping");
+      sheetPanel.style.transform = "";
+      sheetBackdrop.style.opacity = "";
+      shellStage.style.transform = "";
+      sheetBackdrop.classList.remove("open");
+      sheetBackdrop.setAttribute("aria-hidden", "true");
+      shellStage.classList.remove("sheet-underlay");
+    }
+
+    sheetBackdrop.addEventListener("click", (e) => {
+      if (e.target === sheetBackdrop) closeSheet();
+    });
+
+    // Escape closes sheets & fullscreen viewer
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (fsViewer.classList.contains("open")) closeFullscreen();
+        else if (sheetBackdrop.classList.contains("open")) closeSheet();
+      }
+    });
+
+    // 1:1 Pointer Drag-to-Dismiss on Sheet Handle
+    let sheetDragging = false;
+    let sheetStartY = 0;
+    let sheetDeltaY = 0;
+    let sheetSamples = [];
+
+    sheetDragZone.addEventListener("pointerdown", (e) => {
+      if (sheetDragging) return;
+      sheetDragging = true;
+      sheetStartY = e.clientY;
+      sheetDeltaY = 0;
+      sheetSamples = [{ y: e.clientY, t: performance.now() }];
+      sheetDragZone.setPointerCapture(e.pointerId);
+      sheetPanel.setAttribute("data-swiping", "true");
+      sheetBackdrop.setAttribute("data-swiping", "true");
+      shellStage.setAttribute("data-swiping", "true");
+    });
+
+    sheetDragZone.addEventListener("pointermove", (e) => {
+      if (!sheetDragging) return;
+      const rawDy = e.clientY - sheetStartY;
+      const now = performance.now();
+      sheetSamples.push({ y: e.clientY, t: now });
+      if (sheetSamples.length > 5) sheetSamples.shift();
+
+      if (rawDy < 0) {
+        // Rubber-band upward resistance (Apple §9)
+        sheetDeltaY = rubberband(rawDy, 260, 0.35);
+      } else {
+        sheetDeltaY = rawDy;
+      }
+
+      const panelH = Math.max(260, sheetPanel.getBoundingClientRect().height);
+      const progress = Math.max(0, Math.min(1, sheetDeltaY / panelH));
+
+      sheetPanel.style.transform = `translateY(${sheetDeltaY}px)`;
+      sheetBackdrop.style.opacity = String(1 - progress * 0.85);
+      const scaleVal = 0.955 + progress * 0.045;
+      shellStage.style.transform = `scale(${scaleVal.toFixed(4)}) translateY(${(8 * (1 - progress)).toFixed(1)}px)`;
+    });
+
+    function finishSheetDrag() {
+      if (!sheetDragging) return;
+      sheetDragging = false;
+      const first = sheetSamples[0];
+      const last = sheetSamples[sheetSamples.length - 1];
+      const dt = Math.max(1, last.t - first.t);
+      const velocity = (last.y - first.y) / dt; // px/ms
+      const panelH = Math.max(260, sheetPanel.getBoundingClientRect().height);
+
+      sheetPanel.removeAttribute("data-swiping");
+      sheetBackdrop.removeAttribute("data-swiping");
+      shellStage.removeAttribute("data-swiping");
+
+      if (sheetDeltaY > panelH * 0.30 || velocity > 0.45) {
+        closeSheet();
+      } else {
+        sheetPanel.style.transform = "";
+        sheetBackdrop.style.opacity = "";
+        shellStage.style.transform = "";
+      }
+    }
+    sheetDragZone.addEventListener("pointerup", finishSheetDrag);
+    sheetDragZone.addEventListener("pointercancel", finishSheetDrag);
+
+    // ============================================================
+    // HELPERS & STATE CALCULATIONS
+    // ============================================================
     function formatCurrency(n) {
       return "$" + n.toLocaleString("en-US");
     }
@@ -387,204 +874,274 @@
       };
     }
 
-    function showToast(msg) {
-      const el = document.getElementById("app-toast");
-      document.getElementById("app-toast-text").textContent = msg;
-      el.classList.remove("opacity-0", "translate-y-2");
-      el.classList.add("opacity-100", "translate-y-0");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add("opacity-0", "translate-y-2");
-        el.classList.remove("opacity-100", "translate-y-0");
-      }, 2800);
-    }
-
-    function openModal(html) {
-      document.getElementById("modal-card").innerHTML = html;
-      document.getElementById("modal-backdrop").classList.remove("hidden");
-    }
-
-    function closeModal() {
-      document.getElementById("modal-backdrop").classList.add("hidden");
-    }
-
-    document.getElementById("modal-backdrop").addEventListener("click", (e) => {
-      if (e.target.id === "modal-backdrop") closeModal();
-    });
-
     function setRole(role) {
       state.role = role;
       saveState();
-      renderRoleButtons();
-      renderContent();
-      showToast(role === "team" ? "Site Team controls unlocked" : "Client view active");
-    }
-
-    function renderRoleButtons() {
-      const cBtn = document.getElementById("role-client-btn");
-      const tBtn = document.getElementById("role-team-btn");
-      if (state.role === "client") {
-        cBtn.className = "px-2 py-1 rounded-full font-medium transition bg-[#1e1e1e] text-[#dccba9]";
-        tBtn.className = "px-2 py-1 rounded-full font-medium transition text-[#625d57]";
-      } else {
-        tBtn.className = "px-2 py-1 rounded-full font-medium transition bg-[#1e1e1e] text-[#dccba9]";
-        cBtn.className = "px-2 py-1 rounded-full font-medium transition text-[#625d57]";
-      }
+      renderAll();
+      showToast(role === "team" ? "Site Team controls active" : "Homeowner view active");
     }
 
     function selectTab(idx) {
-      if (idx === 2 && state.activeTab === 2) {
-        state.viewingDefectDetail = false;
-      }
+      if (idx === 2 && state.activeTab === 2) state.viewingDefectDetail = false;
       state.activeTab = idx;
       saveState();
-      showHeader();
+      revealHeader();
       renderAll();
       contentEl.scrollTo({ top: 0, behavior: "smooth" });
+      haptic(6);
     }
 
-    function resetAppData() {
-      state = createInitialState();
-      saveState();
-      closeModal();
-      renderAll();
-      showToast("App reset to fresh demo state");
-    }
-
-    function renderBadges() {
-      const notifDot = document.getElementById("notif-badge");
+    function renderChrome() {
       const hasUnread = state.notifications.some(n => n.unread);
-      notifDot.classList.toggle("hidden", !hasUnread);
+      document.getElementById("notif-badge").classList.toggle("hidden", !hasUnread);
 
-      const defectDot = document.getElementById("nav-defect-dot");
-      defectDot.classList.toggle("hidden", getDefectCounts().open === 0);
-    }
+      const teamDot = document.getElementById("team-active-dot");
+      teamDot.classList.toggle("hidden", state.role !== "team");
 
-    function renderBottomNav() {
+      const sub = document.getElementById("header-subline");
+      const activeStage = state.stages.find(s => s.status === "in_progress");
+      sub.textContent = state.role === "team"
+        ? "Site Team Mode · Meyer Road"
+        : `Week 6 · ${activeStage ? activeStage.name : "Handover ready"}`;
+
+      // Dock sliding indicator & tab colors
+      const slider = document.getElementById("dock-slider");
+      slider.style.transform = `translateX(${state.activeTab * 100}%)`;
+
       for (let i = 0; i < 4; i++) {
         const btn = document.getElementById(`nav-tab-${i}`);
-        if (i === state.activeTab) {
-          btn.className = "relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition text-[#a8813f] bg-[#f4f0e9]";
-        } else {
-          btn.className = "relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition text-[#736d66] hover:text-[#1e1e1e]";
-        }
+        btn.style.color = i === state.activeTab ? "var(--accent)" : "var(--ink-muted)";
+        btn.setAttribute("aria-current", i === state.activeTab ? "page" : "false");
       }
-      renderBadges();
+
+      document.getElementById("nav-defect-dot").classList.toggle("hidden", getDefectCounts().open === 0);
     }
 
-    // ==============================================
-    // FULL-SCREEN PHOTO & ANNOTATED DEFECT VIEWER
-    // ==============================================
-    let fsZoomed = false;
+    // ============================================================
+    // FULL-SCREEN STUDIO PHOTO & ANNOTATED DEFECT VIEWER
+    // (2.2x Pin-Focused Zoom, Drag-to-Pan, Swipe-Down to Dismiss)
+    // ============================================================
+    const fsViewer = document.getElementById("fullscreen-viewer");
+    let fsState = { mode: "photo", idx: 0, defectId: null, zoom: 1, panX: 0, panY: 0, showPin: true };
 
     function openFullscreenPhoto(photoId) {
-      fsZoomed = false;
-      const idx = state.photos.findIndex(p => p.id === photoId);
-      const safeIdx = idx >= 0 ? idx : 0;
-      renderFullscreenGallery(safeIdx);
-    }
-
-    function renderFullscreenGallery(idx) {
-      const p = state.photos[idx];
-      const prevIdx = (idx - 1 + state.photos.length) % state.photos.length;
-      const nextIdx = (idx + 1) % state.photos.length;
-      const viewer = document.getElementById("fullscreen-viewer");
-      viewer.innerHTML = `
-        <div class="safe-top px-4 pb-3 flex items-center justify-between bg-gradient-to-b from-black/85 to-transparent z-20">
-          <button onclick="closeFullscreen()" class="w-9 h-9 rounded-full bg-white/15 backdrop-blur flex items-center justify-center text-white text-sm">✕</button>
-          <div class="text-xs font-medium tracking-wider uppercase text-white/80">${idx + 1} / ${state.photos.length} · ${p.level}</div>
-          <button onclick="toggleFsZoom()" class="px-2.5 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-medium text-[#dccba9]">${fsZoomed ? "1×" : "2×"}</button>
-        </div>
-
-        <div class="flex-1 relative flex items-center justify-center overflow-hidden bg-black" onclick="toggleFsZoom()">
-          <img id="fs-img" src="${p.src}" alt="${p.title}" class="w-full h-full object-contain transition-transform duration-300 ${fsZoomed ? "scale-[1.95]" : "scale-100"}" />
-          ${state.photos.length > 1 ? `
-            <button onclick="event.stopPropagation(); renderFullscreenGallery(${prevIdx})" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 border border-white/15 text-white flex items-center justify-center">‹</button>
-            <button onclick="event.stopPropagation(); renderFullscreenGallery(${nextIdx})" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 border border-white/15 text-white flex items-center justify-center">›</button>
-          ` : ""}
-        </div>
-
-        <div class="px-4 pt-3 pb-6 safe-bottom bg-gradient-to-t from-black via-black/90 to-transparent space-y-3 z-20">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-sm font-semibold text-white">${p.title}</div>
-              <div class="text-xs text-[#dccba9]">${p.time}</div>
-            </div>
-            <p class="text-xs text-white/70 mt-1 leading-relaxed">${p.caption}</p>
-          </div>
-          <button onclick="flagDefectFromPhoto('${p.id}')" class="w-full py-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/15 text-[#dccba9] text-xs font-semibold tracking-wider uppercase transition">
-            Flag Defect on This Photo
-          </button>
-        </div>
-      `;
-      viewer.classList.remove("hidden");
+      const idx = Math.max(0, state.photos.findIndex(p => p.id === photoId));
+      fsState = { mode: "photo", idx, defectId: null, zoom: 1, panX: 0, panY: 0, showPin: true };
+      renderFullscreen();
+      fsViewer.classList.add("open");
+      fsViewer.setAttribute("aria-hidden", "false");
+      haptic(8);
     }
 
     function openFullscreenDefect(defectId) {
-      fsZoomed = false;
-      renderFullscreenDefect(defectId);
-    }
-
-    function renderFullscreenDefect(defectId) {
-      const d = state.defects.find(x => x.id === defectId);
-      if (!d) return;
-      const viewer = document.getElementById("fullscreen-viewer");
-      const statusBadge = d.status === "resolved"
-        ? `<span class="px-2 py-0.5 rounded-full bg-[#1f6b32] text-[#b9f6c6] text-[11px] font-semibold">RESOLVED</span>`
-        : `<span class="px-2 py-0.5 rounded-full bg-[#a8813f] text-white text-[11px] font-semibold">IN PROGRESS</span>`;
-
-      viewer.innerHTML = `
-        <div class="safe-top px-4 pb-3 flex items-center justify-between bg-gradient-to-b from-black/85 to-transparent z-20">
-          <button onclick="closeFullscreen()" class="w-9 h-9 rounded-full bg-white/15 backdrop-blur flex items-center justify-center text-white text-sm">✕</button>
-          <div class="text-xs font-semibold tracking-[0.14em] uppercase text-[#dccba9]">DEFECT #${d.id} · ${d.room}</div>
-          <button onclick="toggleDefectFsZoom(${d.id})" class="px-2.5 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-medium text-[#dccba9]">${fsZoomed ? "Reset" : "Zoom Pin"}</button>
-        </div>
-
-        <div class="flex-1 relative flex items-center justify-center overflow-hidden bg-black px-2" onclick="toggleDefectFsZoom(${d.id})">
-          <!-- Wrapper keeps pin locked to exact image coordinates even when zoomed! -->
-          <div class="relative w-full transition-transform duration-300 ease-out" style="transform-origin: ${d.pin.x}% ${d.pin.y}%; transform: scale(${fsZoomed ? 2.05 : 1});">
-            <img src="${d.photo}" alt="${d.title}" class="w-full h-auto max-h-[65vh] object-cover rounded-xl" />
-            <!-- Pulsing Champagne Defect Pin -->
-            <div class="absolute -translate-x-1/2 -translate-y-1/2" style="left: ${d.pin.x}%; top: ${d.pin.y}%;">
-              <div class="relative w-7 h-7 rounded-full bg-[#dccba9] border-2 border-[#1e1e1e] shadow-[0_0_20px_rgba(220,203,169,0.9)] text-[#dccba9] pulse-ring flex items-center justify-center">
-                <div class="w-2.5 h-2.5 rounded-full bg-[#1e1e1e]"></div>
-              </div>
-              <!-- Floating Pin Tag -->
-              <div class="absolute left-1/2 -translate-x-1/2 -top-9 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#1e1e1e]/92 border border-[#dccba9]/60 text-[11px] font-semibold text-[#dccba9] shadow-lg">
-                #${d.id} ${d.title}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="px-4 pt-3 pb-6 safe-bottom bg-gradient-to-t from-black via-black/95 to-transparent space-y-2.5 z-20">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-sm font-semibold text-white">${d.title}</div>
-            ${statusBadge}
-          </div>
-          <p class="text-xs text-white/80 leading-relaxed">${d.desc}</p>
-          <div class="text-[11px] text-white/45">Tap photo to ${fsZoomed ? "zoom out" : "zoom 2× directly onto defect pin"}</div>
-        </div>
-      `;
-      viewer.classList.remove("hidden");
-    }
-
-    function toggleFsZoom() {
-      fsZoomed = !fsZoomed;
-      const img = document.getElementById("fs-img");
-      if (img) {
-        img.classList.toggle("scale-[1.95]", fsZoomed);
-        img.classList.toggle("scale-100", !fsZoomed);
-      }
-    }
-
-    function toggleDefectFsZoom(defectId) {
-      fsZoomed = !fsZoomed;
-      renderFullscreenDefect(defectId);
+      fsState = { mode: "defect", idx: 0, defectId, zoom: 1, panX: 0, panY: 0, showPin: true };
+      renderFullscreen();
+      fsViewer.classList.add("open");
+      fsViewer.setAttribute("aria-hidden", "false");
+      haptic(8);
     }
 
     function closeFullscreen() {
-      document.getElementById("fullscreen-viewer").classList.add("hidden");
+      fsViewer.removeAttribute("data-swiping");
+      fsViewer.style.transform = "";
+      fsViewer.style.opacity = "";
+      fsViewer.classList.remove("open");
+      fsViewer.setAttribute("aria-hidden", "true");
+    }
+
+    function toggleFsZoom() {
+      fsState.zoom = fsState.zoom > 1 ? 1 : 2.2;
+      fsState.panX = 0;
+      fsState.panY = 0;
+      renderFullscreen();
+      haptic(10);
+    }
+
+    function toggleFsPin() {
+      fsState.showPin = !fsState.showPin;
+      renderFullscreen();
+    }
+
+    function stepFsPhoto(dir) {
+      fsState.idx = (fsState.idx + dir + state.photos.length) % state.photos.length;
+      fsState.zoom = 1;
+      fsState.panX = 0;
+      fsState.panY = 0;
+      renderFullscreen();
+      haptic(6);
+    }
+
+    function renderFullscreen() {
+      if (fsState.mode === "defect") {
+        const d = state.defects.find(x => x.id === fsState.defectId);
+        if (!d) { closeFullscreen(); return; }
+        const statusChip = d.status === "resolved"
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-[#17612a] text-[#b9f6c6] text-[11px] font-semibold">RESOLVED</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full bg-[#9a7332] text-white text-[11px] font-semibold">IN PROGRESS</span>`;
+        const invScale = (1 / fsState.zoom).toFixed(3);
+
+        fsViewer.innerHTML = `
+          <div class="safe-top px-3 pb-3 flex items-center justify-between gap-2 bg-gradient-to-b from-black/90 to-transparent z-20">
+            <button onclick="closeFullscreen()" aria-label="Close full-screen viewer" class="hit-44 pressable rounded-full shrink-0">
+              <span class="w-9 h-9 rounded-full bg-white/15 backdrop-blur flex items-center justify-center text-white text-sm">✕</span>
+            </button>
+            <div class="text-center min-w-0 flex-1">
+              <div class="text-xs font-semibold tracking-[0.1em] uppercase text-[#e0cfa9] truncate">Defect #${d.id} · ${d.room}</div>
+              <div class="text-[11px] text-white/60">${fsState.zoom > 1 ? "Drag to pan · Tap to reset" : "Swipe down to close"}</div>
+            </div>
+            <button onclick="toggleFsZoom()" class="hit-44 pressable shrink-0">
+              <span class="px-3 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-semibold text-[#e0cfa9] whitespace-nowrap">${fsState.zoom > 1 ? "1× Reset" : "Zoom Pin"}</span>
+            </button>
+          </div>
+
+          <div id="fs-stage" class="flex-1 relative flex items-center justify-center overflow-hidden bg-black px-2" style="touch-action: none;">
+            <div id="fs-media-wrap" class="relative w-full" style="transform-origin: ${d.pin.x}% ${d.pin.y}%; transform: translate(${fsState.panX}px, ${fsState.panY}px) scale(${fsState.zoom}); transition: transform 280ms var(--ease-out);">
+              <img src="${d.photo}" alt="${d.title}" class="w-full h-auto max-h-[64vh] object-cover rounded-xl pointer-events-none select-none" />
+              ${fsState.showPin ? `
+                <div class="absolute pointer-events-none" style="left: ${d.pin.x}%; top: ${d.pin.y}%; transform: translate(-50%, -50%) scale(${invScale}); transition: transform 280ms var(--ease-out);">
+                  <div class="relative w-7 h-7 rounded-full bg-[#e0cfa9] border-2 border-[#161513] shadow-[0_0_24px_rgba(224,207,169,0.95)] text-[#e0cfa9] pulse-ring flex items-center justify-center">
+                    <div class="w-2.5 h-2.5 rounded-full bg-[#161513]"></div>
+                  </div>
+                  <div class="absolute left-1/2 -translate-x-1/2 -top-10 whitespace-nowrap px-3 py-1 rounded-full bg-[#161513]/90 border border-[#e0cfa9]/70 text-xs font-semibold text-[#e0cfa9] shadow-xl">
+                    #${d.id} ${d.title}
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+
+          <div class="px-4 pt-3 pb-6 safe-bottom bg-gradient-to-t from-black via-black/95 to-transparent space-y-3 z-20">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm font-semibold text-white">${d.title}</div>
+              ${statusChip}
+            </div>
+            <p class="text-xs text-white/80 leading-relaxed">${d.desc}</p>
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <button onclick="toggleFsPin()" class="min-h-[44px] rounded-xl bg-white/15 border border-white/15 text-xs font-semibold text-white pressable">
+                ${fsState.showPin ? "Hide Pin" : "Show Pin"}
+              </button>
+              <button onclick="closeFullscreen(); openRepositionPinSheet(${d.id})" class="min-h-[44px] rounded-xl bg-[#e0cfa9] text-[#161513] text-xs font-semibold pressable">
+                Adjust Pin
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        const p = state.photos[fsState.idx];
+        fsViewer.innerHTML = `
+          <div class="safe-top px-3 pb-3 flex items-center justify-between gap-2 bg-gradient-to-b from-black/90 to-transparent z-20">
+            <button onclick="closeFullscreen()" aria-label="Close full-screen viewer" class="hit-44 pressable rounded-full shrink-0">
+              <span class="w-9 h-9 rounded-full bg-white/15 backdrop-blur flex items-center justify-center text-white text-sm">✕</span>
+            </button>
+            <div class="text-center min-w-0 flex-1">
+              <div class="text-xs font-semibold tracking-[0.1em] uppercase text-white/90 truncate">${fsState.idx + 1} / ${state.photos.length} · ${p.level}</div>
+              <div class="text-[11px] text-white/55">Swipe left/right · Tap to zoom</div>
+            </div>
+            <button onclick="toggleFsZoom()" class="hit-44 pressable shrink-0">
+              <span class="px-3 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-semibold text-[#e0cfa9] whitespace-nowrap">${fsState.zoom > 1 ? "1×" : "2.2×"}</span>
+            </button>
+          </div>
+
+          <div id="fs-stage" class="flex-1 relative flex items-center justify-center overflow-hidden bg-black px-2" style="touch-action: none;">
+            <div id="fs-media-wrap" class="relative w-full" style="transform: translate(${fsState.panX}px, ${fsState.panY}px) scale(${fsState.zoom}); transition: transform 280ms var(--ease-out);">
+              <img src="${p.src}" alt="${p.title}" class="w-full h-auto max-h-[64vh] object-contain rounded-xl pointer-events-none select-none" />
+            </div>
+            ${state.photos.length > 1 && fsState.zoom === 1 ? `
+              <button onclick="event.stopPropagation(); stepFsPhoto(-1)" aria-label="Previous photo" class="hit-44 absolute left-1 top-1/2 -translate-y-1/2 pressable">
+                <span class="w-9 h-9 rounded-full bg-black/60 border border-white/20 text-white flex items-center justify-center text-lg">‹</span>
+              </button>
+              <button onclick="event.stopPropagation(); stepFsPhoto(1)" aria-label="Next photo" class="hit-44 absolute right-1 top-1/2 -translate-y-1/2 pressable">
+                <span class="w-9 h-9 rounded-full bg-black/60 border border-white/20 text-white flex items-center justify-center text-lg">›</span>
+              </button>
+            ` : ""}
+          </div>
+
+          <div class="px-4 pt-3 pb-6 safe-bottom bg-gradient-to-t from-black via-black/95 to-transparent space-y-3 z-20">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-sm font-semibold text-white">${p.title}</div>
+                <div class="text-xs text-[#e0cfa9]">${p.time}</div>
+              </div>
+              <p class="text-xs text-white/75 mt-1 leading-relaxed">${p.caption}</p>
+            </div>
+            <button onclick="flagDefectFromPhoto('${p.id}')" class="w-full min-h-[44px] rounded-xl bg-white/15 border border-white/15 text-[#e0cfa9] text-xs font-semibold tracking-wider uppercase pressable">
+              Pin Defect on This Photo
+            </button>
+          </div>
+        `;
+      }
+      bindFullscreenGestures();
+    }
+
+    function bindFullscreenGestures() {
+      const stage = document.getElementById("fs-stage");
+      const media = document.getElementById("fs-media-wrap");
+      if (!stage || !media) return;
+
+      let dragging = false, startX = 0, startY = 0, moved = false, startPanX = 0, startPanY = 0, startTime = 0;
+
+      stage.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button")) return;
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        startPanX = fsState.panX;
+        startPanY = fsState.panY;
+        startTime = performance.now();
+        stage.setPointerCapture(e.pointerId);
+        media.style.transition = "none";
+        fsViewer.setAttribute("data-swiping", "true");
+      });
+
+      stage.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+
+        if (fsState.zoom > 1) {
+          // Pan inside zoomed photo
+          fsState.panX = Math.max(-160, Math.min(160, startPanX + dx));
+          fsState.panY = Math.max(-160, Math.min(160, startPanY + dy));
+          media.style.transform = `translate(${fsState.panX}px, ${fsState.panY}px) scale(${fsState.zoom})`;
+        } else if (Math.abs(dy) > Math.abs(dx) && dy > 0) {
+          // Swipe-down to dismiss
+          const p = Math.min(1, dy / 240);
+          fsViewer.style.transform = `translateY(${dy}px) scale(${(1 - p * 0.08).toFixed(3)})`;
+          fsViewer.style.opacity = String(1 - p * 0.6);
+        } else if (fsState.mode === "photo" && Math.abs(dx) > 10) {
+          media.style.transform = `translateX(${dx * 0.55}px)`;
+        }
+      });
+
+      stage.addEventListener("pointerup", (e) => {
+        if (!dragging) return;
+        dragging = false;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const dt = Math.max(1, performance.now() - startTime);
+        fsViewer.removeAttribute("data-swiping");
+        media.style.transition = "transform 280ms var(--ease-out)";
+
+        if (!moved) {
+          toggleFsZoom();
+          return;
+        }
+        if (fsState.zoom === 1) {
+          if (dy > 95 || (dy > 40 && dy / dt > 0.45)) {
+            closeFullscreen();
+            return;
+          }
+          fsViewer.style.transform = "";
+          fsViewer.style.opacity = "";
+          if (fsState.mode === "photo" && Math.abs(dx) > 65) {
+            stepFsPhoto(dx < 0 ? 1 : -1);
+            return;
+          }
+          media.style.transform = "translate(0px, 0px) scale(1)";
+        }
+      });
     }
 
     function flagDefectFromPhoto(photoId) {
@@ -594,12 +1151,12 @@
       draftPin = { x: 50, y: 50 };
       draftCustomPhoto = p ? p.src : null;
       draftPhotoKey = "carpentry";
-      renderNewDefectModal(p ? p.room : null);
+      openNewDefectSheet(p ? p.room : null);
     }
 
-    // ==============================================
-    // TAB 1: LIVE SITE PROGRESS
-    // ==============================================
+    // ============================================================
+    // TAB 1: PROGRESS (Editorial Site Feed)
+    // ============================================================
     function renderProgressScreen() {
       const pct = computeProgress();
       const hero = state.photos[0];
@@ -609,217 +1166,251 @@
       const stagesHtml = state.stages.map(s => {
         const expanded = state.expandedStageId === s.id;
         let iconHtml = "";
-        let textClass = "text-[#1e1e1e] font-medium";
+        let titleStyle = "color: var(--ink); font-weight: 600;";
         if (s.status === "completed") {
-          iconHtml = `<span class="w-5 h-5 rounded-full bg-[#a8813f] text-white flex items-center justify-center shrink-0">
-            <svg class="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 6.5 5 9 9.5 3.5"/></svg>
+          iconHtml = `<span class="w-5 h-5 rounded-full bg-[#9a7332] text-white flex items-center justify-center shrink-0">
+            <svg class="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2.5 6.5 5 9 9.5 3.5"/></svg>
           </span>`;
         } else if (s.status === "in_progress") {
-          iconHtml = `<span class="w-5 h-5 rounded-full border-2 border-[#a8813f] flex items-center justify-center shrink-0"><span class="w-2 h-2 rounded-full bg-[#a8813f]"></span></span>`;
+          iconHtml = `<span class="w-5 h-5 rounded-full border-2 border-[#9a7332] flex items-center justify-center shrink-0"><span class="w-2 h-2 rounded-full bg-[#9a7332]"></span></span>`;
         } else {
-          iconHtml = `<span class="w-5 h-5 rounded-full bg-[#e6e1d8] shrink-0"></span>`;
-          textClass = "text-[#736d66]";
+          iconHtml = `<span class="w-5 h-5 rounded-full surface-muted border shrink-0" style="border-color: var(--border-strong)"></span>`;
+          titleStyle = "color: var(--ink-muted); font-weight: 500;";
         }
 
-        const rightAction = state.role === "team"
-          ? `<button onclick="event.stopPropagation(); cycleStageStatus(${s.id})" class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#f4f0e9] text-[#7a5c28] border border-[#a8813f]/25">Update</button>`
-          : `<span class="text-sm text-[#736d66]">${expanded ? "−" : "+"}</span>`;
+        const rightCtrl = state.role === "team"
+          ? `<button onclick="event.stopPropagation(); cycleStageStatus(${s.id})" class="min-h-[36px] px-3 rounded-full text-xs font-semibold pressable" style="background: var(--accent-soft); color: var(--accent)">Update</button>`
+          : `<svg class="w-4 h-4 transition-transform duration-200 shrink-0 ${expanded ? "rotate-180" : ""}" style="color: var(--ink-muted)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
 
         return `
-          <div onclick="toggleStageExpand(${s.id})" class="cursor-pointer py-2.5 px-1">
-            <div class="flex items-center justify-between gap-2">
+          <div onclick="toggleStageExpand(${s.id})" role="button" tabindex="0" class="cursor-pointer py-3 px-1 pressable">
+            <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 ${iconHtml}
                 <div class="min-w-0">
-                  <div class="text-sm ${textClass} truncate">${s.name}</div>
-                  <div class="text-xs text-[#736d66]">${s.date}</div>
+                  <div class="text-sm truncate" style="${titleStyle}">${s.name}</div>
+                  <div class="text-xs mt-0.5" style="color: var(--ink-muted)">${s.date}</div>
                 </div>
               </div>
-              ${rightAction}
+              ${rightCtrl}
             </div>
-            ${expanded ? `<div class="mt-2 ml-8 pl-3 border-l-2 border-[#dccba9] text-xs text-[#625d57] leading-relaxed">${s.note}</div>` : ""}
+            ${expanded ? `
+              <div class="mt-2.5 ml-8 space-y-1.5 text-xs leading-relaxed" style="color: var(--ink-secondary)">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-medium" style="background: var(--accent-soft); color: var(--accent)">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  ${s.cert}
+                </div>
+                <p>${s.note}</p>
+              </div>
+            ` : ""}
           </div>
         `;
       }).join("");
 
       return `
-        <div class="space-y-4 screen-enter">
-          <!-- Project Title Row -->
-          <div class="flex items-end justify-between">
-            <div>
-              <div class="text-[11px] tracking-[0.16em] uppercase text-[#736d66]">LIVE SITE FEED</div>
-              <h1 class="text-xl font-semibold text-[#1e1e1e] leading-tight mt-0.5">Meyer Road</h1>
-            </div>
-            ${state.role === "team" ? `
-              <button onclick="openUploadPhotoModal()" class="px-3 py-1.5 rounded-full bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold">+ Upload Photo</button>
-            ` : `
-              <span class="text-xs text-[#7a5c28] bg-[#f4f0e9] px-2.5 py-1 rounded-full font-medium">Week 6 · On Track</span>
-            `}
-          </div>
-
-          <!-- Hero Live Site Photo (Tap for Full-Screen) -->
-          <div onclick="openFullscreenPhoto('${hero.id}')" class="relative h-[200px] rounded-2xl overflow-hidden cursor-pointer group shadow-sm bg-[#1e1e1e]">
-            <img src="${hero.src}" alt="${hero.title}" class="w-full h-full object-cover ken-burns" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20"></div>
-            <div class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-xs font-medium tracking-wider">
+        <div class="space-y-5 view-enter">
+          <!-- Hero Live Architectural Frame (Zero visual clutter) -->
+          <div onclick="openFullscreenPhoto('${hero.id}')" role="button" tabindex="0" aria-label="Inspect full-screen site photo: ${hero.title}" class="relative h-[228px] rounded-[24px] overflow-hidden bg-[#161513] pressable hover-img-zoom shadow-md">
+            <img src="${hero.src}" alt="${hero.title}" class="w-full h-full object-cover transition-transform duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/25"></div>
+            <div class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-semibold tracking-wider">
               <span class="relative w-2 h-2 rounded-full bg-[#ff4d4d] text-[#ff4d4d] pulse-ring"></span>
               LIVE
             </div>
-            <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur text-white/90 text-[11px]">
-              Tap to expand
-            </div>
-            <div class="absolute bottom-3 left-3.5 right-3.5 text-white">
-              <div class="text-sm font-semibold drop-shadow">${hero.title}</div>
-              <div class="text-xs text-white/80">${hero.time} · ${hero.level}</div>
-            </div>
-          </div>
-
-          <!-- Quick Action Pills (Designer Chat / Schedule / Materials) -->
-          <div class="grid grid-cols-3 gap-2">
-            <button onclick="openChatModal()" class="rounded-2xl bg-white border border-[#1e1e1e]/8 hover:border-[#a8813f]/50 p-3 flex flex-col items-center gap-1.5 transition">
-              <span class="w-8 h-8 rounded-full bg-[#f4f0e9] text-[#7a5c28] flex items-center justify-center">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </span>
-              <span class="text-xs font-medium text-[#1e1e1e]">Designers</span>
-            </button>
-            <button onclick="openScheduleModal()" class="rounded-2xl bg-white border border-[#1e1e1e]/8 hover:border-[#a8813f]/50 p-3 flex flex-col items-center gap-1.5 transition">
-              <span class="w-8 h-8 rounded-full bg-[#f4f0e9] text-[#7a5c28] flex items-center justify-center">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              </span>
-              <span class="text-xs font-medium text-[#1e1e1e]">Schedule</span>
-            </button>
-            <button onclick="openMaterialsModal()" class="rounded-2xl bg-white border border-[#1e1e1e]/8 hover:border-[#a8813f]/50 p-3 flex flex-col items-center gap-1.5 transition">
-              <span class="w-8 h-8 rounded-full bg-[#f4f0e9] text-[#7a5c28] flex items-center justify-center">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-              </span>
-              <span class="text-xs font-medium text-[#1e1e1e]">Materials</span>
-            </button>
-          </div>
-
-          <!-- Interactive Before / After Transformation Slider -->
-          <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs tracking-[0.14em] uppercase text-[#736d66] font-medium">BEFORE &amp; AFTER</span>
-              <span class="text-[11px] text-[#a8813f] font-medium">Drag slider</span>
-            </div>
-            <div class="relative h-[185px] rounded-xl overflow-hidden select-none bg-[#1e1e1e]">
-              <!-- After Image (Full) -->
-              <img src="${IMAGES.carpentry}" alt="After" class="absolute inset-0 w-full h-full object-cover" />
-              <!-- Before Image (Clipped by slider %) -->
-              <div id="ba-before-layer" class="absolute inset-0 overflow-hidden" style="clip-path: inset(0 ${100 - state.beforeAfterPct}% 0 0);">
-                <img src="${IMAGES.before}" alt="Before" class="w-full h-full object-cover" />
+            <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2 text-white">
+              <div class="min-w-0">
+                <h1 class="font-serif-ed text-[24px] font-semibold leading-none tracking-[-0.01em] text-white">${hero.title}</h1>
+                <div class="text-xs text-white/80 mt-1.5">${hero.time} · ${hero.level}</div>
               </div>
-              <!-- Labels -->
-              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur text-white text-[10px] font-semibold tracking-wider uppercase">Before</span>
-              <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#1e1e1e]/75 backdrop-blur text-[#dccba9] text-[10px] font-semibold tracking-wider uppercase">After</span>
-              <!-- Divider Handle -->
-              <div id="ba-divider" class="absolute top-0 bottom-0 w-0.5 bg-[#dccba9] shadow pointer-events-none" style="left: ${state.beforeAfterPct}%;">
-                <div class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#1e1e1e] border-2 border-[#dccba9] text-[#dccba9] flex items-center justify-center text-xs shadow-lg">⇄</div>
-              </div>
-              <input type="range" min="5" max="95" value="${state.beforeAfterPct}" oninput="updateBeforeAfter(this.value)" class="ba-range absolute inset-0 w-full h-full opacity-0 z-10" aria-label="Before and after slider" />
+              <span class="w-8 h-8 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </span>
             </div>
           </div>
 
-          <!-- Overall Progress Card -->
-          <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs tracking-[0.14em] uppercase text-[#736d66] font-medium">OVERALL PROGRESS</span>
-              <span class="text-base font-semibold tabular text-[#1e1e1e]">${pct}%</span>
+          <!-- Team Mode Quick Upload Banner (only when Team mode active) -->
+          ${state.role === "team" ? `
+            <button onclick="openUploadPhotoSheet()" class="w-full min-h-[48px] rounded-2xl bg-[#161513] text-[#e0cfa9] px-4 py-3 text-xs font-semibold tracking-wider uppercase flex items-center justify-center gap-2 pressable shadow-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Upload Site Progress Photo
+            </button>
+          ` : ""}
+
+          <!-- Live Site Pulse + Quick Concierge Actions -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <button onclick="openChatSheet()" class="card-surface rounded-2xl min-h-[76px] p-3 flex flex-col items-center justify-center gap-1.5 pressable hover-lift">
+              <span class="w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent)">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </span>
+              <span class="text-xs font-semibold" style="color: var(--ink)">Designers</span>
+            </button>
+            <button onclick="openScheduleSheet()" class="card-surface rounded-2xl min-h-[76px] p-3 flex flex-col items-center justify-center gap-1.5 pressable hover-lift">
+              <span class="w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent)">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
+              <span class="text-xs font-semibold" style="color: var(--ink)">Schedule</span>
+            </button>
+            <button onclick="openMaterialsSheet()" class="card-surface rounded-2xl min-h-[76px] p-3 flex flex-col items-center justify-center gap-1.5 pressable hover-lift">
+              <span class="w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent)">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              </span>
+              <span class="text-xs font-semibold" style="color: var(--ink)">Materials</span>
+            </button>
+          </div>
+
+          <!-- Interactive Before & After Transformation (True 1:1 Pointer Drag + pan-y) -->
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between px-0.5">
+              <h2 class="text-sm font-semibold heading-display" style="color: var(--ink)">Living Room Transformation</h2>
+              <div class="inline-flex items-center gap-1 text-[11px] font-medium" style="color: var(--ink-muted)">
+                <span>3 crew on site today</span>
+              </div>
             </div>
-            <div class="h-2 w-full rounded-full bg-[#eae4d9] overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-[#7a5c28] via-[#a8813f] to-[#dccba9] transition-all duration-500" style="width: ${pct}%"></div>
+
+            <div id="ba-stage" class="relative h-[196px] rounded-[22px] overflow-hidden select-none bg-[#161513] shadow-sm border" style="border-color: var(--border); touch-action: pan-y;">
+              <img src="${IMAGES.carpentry}" alt="After renovation" class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+              <div id="ba-before-layer" class="absolute inset-0 pointer-events-none" style="clip-path: inset(0 ${100 - state.beforeAfterPct}% 0 0);">
+                <img src="${IMAGES.before}" alt="Before renovation" class="w-full h-full object-cover" />
+              </div>
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur text-white text-[10px] font-semibold tracking-wider uppercase pointer-events-none">Before</span>
+              <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-[#161513]/80 backdrop-blur text-[#e0cfa9] text-[10px] font-semibold tracking-wider uppercase pointer-events-none">Now</span>
+              <div id="ba-divider" class="absolute top-0 bottom-0 w-[2px] bg-[#e0cfa9] shadow pointer-events-none" style="left: ${state.beforeAfterPct}%;">
+                <div class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#161513] border-2 border-[#e0cfa9] text-[#e0cfa9] flex items-center justify-center shadow-lg">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                  <svg class="w-4 h-4 -ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+              </div>
             </div>
-            <div class="pt-1 divide-y divide-[#1e1e1e]/6">
+          </section>
+
+          <!-- Renovation Progress & Stages -->
+          <section class="card-surface rounded-[22px] p-4 space-y-3">
+            <div class="flex items-baseline justify-between">
+              <h2 class="text-sm font-semibold heading-display" style="color: var(--ink)">Renovation Stages</h2>
+              <span class="text-lg font-bold tabular" style="color: var(--ink)">${pct}%</span>
+            </div>
+            <div class="h-2 w-full rounded-full surface-muted overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-[#7a5c28] via-[#a8813f] to-[#dccba9]" style="width: ${pct}%; transition: width 420ms var(--ease-out);"></div>
+            </div>
+            <div class="divide-y" style="border-color: var(--border)">
               ${stagesHtml}
             </div>
-          </div>
+          </section>
 
-          <!-- Room-by-Room Site Gallery -->
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs tracking-[0.14em] uppercase text-[#736d66] font-medium">SITE PHOTOS</span>
-              <span class="text-xs text-[#a8813f] font-semibold tabular">${state.photosCountToday} today</span>
+          <!-- Room-Filtered Site Photo Feed -->
+          <section class="space-y-3">
+            <div class="flex items-baseline justify-between px-0.5">
+              <h2 class="text-sm font-semibold heading-display" style="color: var(--ink)">Site Gallery</h2>
+              <span class="text-xs font-semibold tabular" style="color: var(--accent)">${state.photosCountToday} today</span>
             </div>
-            <div class="flex flex-wrap gap-1.5">
+
+            <div class="flex flex-wrap gap-2">
               ${rooms.map(r => `
-                <button onclick="setRoomFilter('${r}')" class="px-2.5 py-1 rounded-full text-xs transition ${
-                  state.roomFilter === r ? "bg-[#1e1e1e] text-[#dccba9] font-medium" : "bg-[#f0ebe1] text-[#625d57]"
+                <button onclick="setRoomFilter('${r}')" class="min-h-[44px] min-w-[48px] px-3.5 rounded-full text-xs font-semibold pressable transition" style="${
+                  state.roomFilter === r
+                    ? "background: var(--ink); color: var(--bg);"
+                    : "background: var(--surface-2); color: var(--ink-secondary);"
                 }">${r}</button>
               `).join("")}
             </div>
+
             <div class="grid grid-cols-2 gap-2.5">
               ${filteredPhotos.map(p => `
-                <button onclick="openFullscreenPhoto('${p.id}')" class="relative h-[120px] rounded-2xl overflow-hidden group border border-[#1e1e1e]/10 bg-[#1e1e1e] text-left">
-                  <img src="${p.src}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
-                  <div class="absolute bottom-2 left-2.5 right-2.5">
+                <button onclick="openFullscreenPhoto('${p.id}')" class="relative h-[132px] rounded-2xl overflow-hidden bg-[#161513] text-left pressable hover-img-zoom border" style="border-color: var(--border)">
+                  <img src="${p.src}" alt="${p.title}" loading="lazy" class="w-full h-full object-cover transition-transform duration-400" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
+                  <div class="absolute bottom-2.5 left-3 right-3">
                     <div class="text-xs font-semibold text-white truncate">${p.title}</div>
-                    <div class="text-[10px] text-white/75 truncate">${p.level}</div>
+                    <div class="text-[11px] text-white/75 truncate">${p.level}</div>
                   </div>
                 </button>
               `).join("")}
             </div>
-          </div>
+          </section>
         </div>
       `;
     }
 
-    function updateBeforeAfter(val) {
-      state.beforeAfterPct = Number(val);
-      const layer = document.getElementById("ba-before-layer");
-      const divider = document.getElementById("ba-divider");
-      if (layer) layer.style.clipPath = `inset(0 ${100 - state.beforeAfterPct}% 0 0)`;
-      if (divider) divider.style.left = `${state.beforeAfterPct}%`;
+    function bindBeforeAfterDrag() {
+      const stage = document.getElementById("ba-stage");
+      if (!stage) return;
+      let dragging = false;
+
+      const updateFromClientX = (clientX) => {
+        const rect = stage.getBoundingClientRect();
+        const pct = Math.max(4, Math.min(96, Math.round(((clientX - rect.left) / rect.width) * 100)));
+        state.beforeAfterPct = pct;
+        const layer = document.getElementById("ba-before-layer");
+        const div = document.getElementById("ba-divider");
+        if (layer) layer.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+        if (div) div.style.left = `${pct}%`;
+      };
+
+      stage.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        stage.setPointerCapture(e.pointerId);
+        updateFromClientX(e.clientX);
+      });
+      stage.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        updateFromClientX(e.clientX);
+      });
+      stage.addEventListener("pointerup", () => { dragging = false; });
+      stage.addEventListener("pointercancel", () => { dragging = false; });
     }
 
-    function setRoomFilter(r) {
-      state.roomFilter = r;
-      renderContent();
-    }
-
-    function toggleStageExpand(id) {
-      state.expandedStageId = state.expandedStageId === id ? null : id;
-      renderContent();
-    }
+    function setRoomFilter(r) { state.roomFilter = r; renderContent(); }
+    function toggleStageExpand(id) { state.expandedStageId = state.expandedStageId === id ? null : id; renderContent(); }
 
     function cycleStageStatus(id) {
       const order = ["pending", "in_progress", "completed"];
       const s = state.stages.find(x => x.id === id);
       if (!s) return;
+      const prevStatus = s.status;
+      const prevDate = s.date;
       s.status = order[(order.indexOf(s.status) + 1) % order.length];
-      if (s.status === "completed") s.date = "Completed today";
-      else if (s.status === "in_progress") s.date = "In progress";
-      else s.date = "Scheduled";
+      s.date = s.status === "completed" ? "Completed today" : s.status === "in_progress" ? "In progress" : "Scheduled";
       saveState();
-      renderContent();
-      showToast(`${s.name} marked ${s.status.replace("_", " ")}`);
+      renderAll();
+      haptic(12);
+      showToast(`${s.name} marked ${s.status.replace("_", " ")}`, () => {
+        s.status = prevStatus;
+        s.date = prevDate;
+        saveState();
+        renderAll();
+      });
     }
 
-    // Upload Photo (Team Mode)
+    // Team Mode: Upload Photo Sheet
     let uploadedPhotoDataUrl = null;
-    function openUploadPhotoModal() {
+    function openUploadPhotoSheet() {
       uploadedPhotoDataUrl = null;
-      openModal(`
-        <div class="space-y-3.5">
+      openSheet(`
+        <div class="space-y-4">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-semibold text-[#1e1e1e]">Upload Site Photo</h3>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+            <h3 class="text-base font-semibold" style="color: var(--ink)">Upload Site Photo</h3>
+            <button onclick="closeSheet()" aria-label="Close" class="hit-44 pressable"><span class="w-8 h-8 rounded-full surface-muted flex items-center justify-center text-sm">✕</span></button>
           </div>
-          <div class="space-y-2.5 text-xs">
-            <label class="block text-[#625d57] font-medium">Camera / Photo Library</label>
-            <input type="file" accept="image/*" onchange="handleSiteFileUpload(event)" class="w-full text-xs text-[#625d57] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#f0ebe1] file:text-[#1e1e1e]" />
-            <label class="block text-[#625d57] font-medium pt-1">Zone / Floor</label>
-            <input id="up-level" type="text" value="Level 2 Master Suite" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-sm text-[#1e1e1e]" />
-            <label class="block text-[#625d57] font-medium pt-1">Note</label>
-            <textarea id="up-note" rows="2" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-sm text-[#1e1e1e]">Wardrobe soft-close hinges aligned and protective floor sheets laid.</textarea>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5" style="color: var(--ink-secondary)">Camera or Photo Library</label>
+              <input type="file" accept="image/*" onchange="handleSiteFileUpload(event)" class="w-full text-sm file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#161513] file:text-[#e0cfa9]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5" style="color: var(--ink-secondary)">Room / Zone</label>
+              <input id="up-level" type="text" value="Level 2 Master Suite" class="w-full rounded-xl border px-3.5 py-2.5" style="background: var(--surface); border-color: var(--border-strong)" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5" style="color: var(--ink-secondary)">Site Supervisor Note</label>
+              <textarea id="up-note" rows="2" class="w-full rounded-xl border px-3.5 py-2.5" style="background: var(--surface); border-color: var(--border-strong)">Soft-close hinges aligned and protective floor sheets installed.</textarea>
+            </div>
           </div>
-          <button onclick="confirmUploadPhoto()" class="w-full py-3 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
-            Post to Client Feed
+          <button onclick="confirmUploadPhoto()" class="w-full min-h-[48px] rounded-2xl bg-[#161513] text-[#e0cfa9] text-xs font-semibold tracking-wider uppercase pressable">
+            Post to Client Live Feed
           </button>
         </div>
       `);
     }
-
     function handleSiteFileUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -827,7 +1418,6 @@
       reader.onload = () => { uploadedPhotoDataUrl = reader.result; };
       reader.readAsDataURL(file);
     }
-
     function confirmUploadPhoto() {
       const level = document.getElementById("up-level").value.trim() || "Level 2";
       const note = document.getElementById("up-note").value.trim() || "Site inspection photo uploaded.";
@@ -836,129 +1426,129 @@
         id: "p" + Date.now(),
         src: uploadedPhotoDataUrl || IMAGES.carpentry,
         room: "Living",
-        title: "New Site Update",
+        title: "Fresh Site Update",
         level,
         time: "Just now",
         caption: note
       });
       saveState();
-      closeModal();
+      closeSheet();
       renderContent();
-      showToast("Site photo posted to live feed");
+      haptic(15);
+      showToast("Photo published to live feed");
     }
 
-    // ==============================================
-    // TAB 2: MILESTONE PAYMENTS + DIGITAL SIGNATURE + VOs
-    // ==============================================
+    // ============================================================
+    // TAB 2: PAYMENTS (Escrow + Digital Signature + Hold-to-Release + VOs)
+    // ============================================================
     function renderMilestonesScreen() {
       const dueMilestone = state.milestones.find(m => m.status === "due");
       const paidCount = state.milestones.filter(m => m.status === "paid").length;
-      const activeNum = Math.min(state.milestones.length, paidCount + 1);
       const voApproved = state.variationOrders.filter(v => v.status === "approved").reduce((a, b) => a + b.amount, 0);
       const totalPaid = state.milestones.filter(m => m.status === "paid").reduce((a, b) => a + b.amount, 0);
       const totalContract = state.milestones.reduce((a, b) => a + b.amount, 0) + voApproved;
       const paidPct = Math.round((totalPaid / totalContract) * 100);
 
       const heroCard = dueMilestone ? `
-        <div class="rounded-2xl bg-[#1e1e1e] text-white p-5 space-y-2 shadow-md relative overflow-hidden">
-          <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-[#a8813f]/20 blur-xl pointer-events-none"></div>
-          <div class="text-[11px] tracking-[0.14em] uppercase text-[#dccba9] font-medium">DUE ON COMPLETION OF ${dueMilestone.name.toUpperCase()}</div>
-          <div class="text-3xl font-semibold tabular tracking-tight">${formatCurrency(dueMilestone.amount)}</div>
-          <div class="text-xs text-white/65">Released only after your digital sign-off</div>
+        <div class="rounded-[24px] bg-[#161513] text-[#f6f3ec] p-5 space-y-3 shadow-lg relative overflow-hidden border border-[#e0cfa9]/20">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[#e0cfa9]">Milestone ${dueMilestone.id} of ${state.milestones.length}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#e0cfa9]/15 text-[#e0cfa9] text-[11px] font-semibold">CaseTrust Escrow</span>
+          </div>
+          <div>
+            <div class="text-xs text-white/65">Due on completion of ${dueMilestone.name}</div>
+            <div class="font-serif-ed text-[40px] font-semibold tabular leading-none mt-1 text-white">${formatCurrency(dueMilestone.amount)}</div>
+          </div>
+          <div class="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-white/70">
+            <span>Settled to date: ${formatCurrency(totalPaid)}</span>
+            <span class="font-semibold text-[#e0cfa9] tabular">${paidPct}%</span>
+          </div>
         </div>
       ` : `
-        <div class="rounded-2xl bg-[#1e1e1e] text-white p-5 space-y-2 shadow-md relative overflow-hidden">
-          <div class="flex items-center gap-1.5 text-xs tracking-[0.14em] uppercase text-[#7ee08a] font-medium">
-            <span class="w-2 h-2 rounded-full bg-[#7ee08a]"></span> ALL MILESTONES SETTLED
+        <div class="rounded-[24px] bg-[#161513] text-[#f6f3ec] p-5 space-y-3 shadow-lg border border-[#89e89f]/25">
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#89e89f]">
+            <span class="w-2 h-2 rounded-full bg-[#89e89f]"></span> All Milestones Settled
           </div>
-          <div class="text-3xl font-semibold tabular">${formatCurrency(totalContract)}</div>
-          <div class="text-xs text-white/65">100% signed off · Lifetime warranty active</div>
+          <div class="font-serif-ed text-[40px] font-semibold tabular leading-none text-white">${formatCurrency(totalContract)}</div>
+          <div class="text-xs text-white/70">100% signed off · Lifetime warranty lodged</div>
         </div>
       `;
 
       const listHtml = state.milestones.map(m => {
         const pill = m.status === "paid"
-          ? `<span class="px-2.5 py-0.5 rounded-full bg-[#f4f0e9] text-[#625d57] text-[11px] font-semibold">PAID</span>`
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold" style="background: var(--success-bg); color: var(--success-ink)">Paid</span>`
           : m.status === "due"
-            ? `<span class="px-2.5 py-0.5 rounded-full bg-[#a8813f] text-white text-[11px] font-semibold">DUE</span>`
-            : `<span class="px-2.5 py-0.5 rounded-full border border-[#1e1e1e]/15 text-[#736d66] text-[11px] font-semibold">UPCOMING</span>`;
+            ? `<span class="px-2.5 py-1 rounded-full bg-[#9a7332] text-white text-[11px] font-semibold">Due Now</span>`
+            : `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium border" style="border-color: var(--border-strong); color: var(--ink-muted)">Upcoming</span>`;
 
         return `
-          <div onclick="openMilestoneDetail(${m.id})" class="flex items-center justify-between gap-3 py-3 px-2.5 rounded-xl hover:bg-[#f4f0e9]/75 cursor-pointer transition border-b border-[#1e1e1e]/6 last:border-b-0">
+          <button onclick="openMilestoneDetail(${m.id})" class="w-full min-h-[60px] flex items-center justify-between gap-3 py-3 px-3 rounded-2xl text-left pressable hover-surface transition">
             <div class="min-w-0">
-              <div class="text-sm font-medium text-[#1e1e1e] truncate">${m.name}</div>
-              <div class="text-xs text-[#736d66] tabular mt-0.5">${formatCurrency(m.amount)}${m.paidDate ? ` · ${m.paidDate}` : ""}</div>
+              <div class="text-sm font-semibold truncate" style="color: var(--ink)">${m.name}</div>
+              <div class="text-xs tabular mt-0.5" style="color: var(--ink-muted)">${formatCurrency(m.amount)}${m.paidDate ? ` · ${m.paidDate}` : ""}${m.signature ? " · Signed" : ""}</div>
             </div>
-            ${pill}
-          </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${pill}
+              <svg class="w-4 h-4" style="color: var(--ink-muted)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </button>
         `;
       }).join("");
 
       const vosHtml = state.variationOrders.map(vo => `
-        <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-3.5 space-y-2">
-          <div class="flex items-start justify-between gap-2">
+        <div class="card-surface rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <div class="text-[11px] font-semibold tracking-wider uppercase text-[#736d66]">${vo.id}</div>
-              <div class="text-sm font-semibold text-[#1e1e1e]">${vo.title}</div>
+              <span class="font-mono-data text-[11px] font-medium" style="color: var(--ink-muted)">${vo.id}</span>
+              <div class="text-sm font-semibold mt-0.5" style="color: var(--ink)">${vo.title}</div>
             </div>
-            <div class="text-sm font-semibold tabular text-[#1e1e1e] shrink-0">+${formatCurrency(vo.amount)}</div>
+            <div class="text-sm font-bold tabular shrink-0" style="color: var(--ink)">+${formatCurrency(vo.amount)}</div>
           </div>
-          <p class="text-xs text-[#625d57]">${vo.note}</p>
+          <p class="text-xs leading-relaxed" style="color: var(--ink-secondary)">${vo.note}</p>
           ${vo.status === "pending" ? `
             <div class="grid grid-cols-2 gap-2 pt-1">
-              <button onclick="decideVO('${vo.id}', 'declined')" class="py-2 rounded-xl border border-[#1e1e1e]/15 text-xs font-semibold text-[#625d57]">Decline</button>
-              <button onclick="decideVO('${vo.id}', 'approved')" class="py-2 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold">Approve VO</button>
+              <button onclick="decideVO('${vo.id}', 'declined')" class="min-h-[44px] rounded-xl border text-xs font-semibold pressable" style="border-color: var(--border-strong); color: var(--ink-secondary)">Decline</button>
+              <button onclick="decideVO('${vo.id}', 'approved')" class="min-h-[44px] rounded-xl bg-[#161513] text-[#e0cfa9] text-xs font-semibold pressable">Approve VO</button>
             </div>
           ` : `
-            <div class="text-xs font-semibold ${vo.status === "approved" ? "text-[#1f6b32]" : "text-[#736d66]"} uppercase tracking-wider">
-              ${vo.status === "approved" ? "✓ Approved" : "Declined"}
+            <div class="text-xs font-semibold" style="color: ${vo.status === "approved" ? "var(--success-ink)" : "var(--ink-muted)"}">
+              ${vo.status === "approved" ? "✓ Approved and added to contract" : "Declined"}
             </div>
           `}
         </div>
       `).join("");
 
       return `
-        <div class="space-y-4 screen-enter">
-          <div class="flex items-center justify-between">
-            <div class="text-xs tracking-[0.15em] uppercase text-[#736d66] font-medium">MILESTONE ${activeNum} OF ${state.milestones.length}</div>
-            <span class="text-xs text-[#7a5c28] font-semibold tabular">${paidPct}% settled</span>
-          </div>
-
+        <div class="space-y-5 view-enter">
           ${heroCard}
 
-          <!-- Contract Settlement Bar -->
-          <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-3.5 space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-[#736d66]">Paid to date</span>
-              <span class="font-semibold tabular text-[#1e1e1e]">${formatCurrency(totalPaid)} / ${formatCurrency(totalContract)}</span>
-            </div>
-            <div class="h-1.5 rounded-full bg-[#eae4d9] overflow-hidden">
-              <div class="h-full rounded-full bg-[#a8813f] transition-all duration-500" style="width: ${paidPct}%"></div>
-            </div>
-          </div>
-
-          <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 px-1.5 py-1">
-            ${listHtml}
-          </div>
-
           ${dueMilestone ? `
-            <button onclick="openReleaseSignoffModal(${dueMilestone.id})" class="w-full py-3.5 rounded-xl bg-[#1e1e1e] hover:bg-[#2c2926] text-[#dccba9] text-xs font-semibold tracking-[0.15em] uppercase transition shadow-sm">
-              SIGN &amp; RELEASE MILESTONE ${dueMilestone.id}
+            <button onclick="openReleaseSignoffSheet(${dueMilestone.id})" class="w-full min-h-[52px] rounded-2xl bg-[#161513] text-[#e0cfa9] text-xs font-semibold tracking-[0.14em] uppercase shadow-md pressable">
+              Sign &amp; Release Milestone ${dueMilestone.id}
             </button>
           ` : `
-            <button onclick="selectTab(3)" class="w-full py-3.5 rounded-xl bg-[#a8813f] text-white text-xs font-semibold tracking-[0.15em] uppercase">
-              VIEW LIFETIME WARRANTY →
+            <button onclick="selectTab(3)" class="w-full min-h-[52px] rounded-2xl bg-[#9a7332] text-white text-xs font-semibold tracking-[0.14em] uppercase pressable">
+              Open Lifetime Warranty →
             </button>
           `}
 
-          <!-- Variation Orders -->
-          <div class="space-y-2.5 pt-1">
-            <div class="text-xs tracking-[0.14em] uppercase text-[#736d66] font-medium">VARIATION ORDERS</div>
-            ${vosHtml}
-          </div>
+          <section class="space-y-2.5">
+            <div class="flex items-baseline justify-between px-0.5">
+              <h2 class="text-sm font-semibold heading-display" style="color: var(--ink)">Payment Schedule</h2>
+              <span class="text-xs tabular" style="color: var(--ink-muted)">${paidCount} of ${state.milestones.length} paid</span>
+            </div>
+            <div class="card-surface rounded-[22px] p-1.5 divide-y" style="border-color: var(--border)">
+              ${listHtml}
+            </div>
+          </section>
 
-          <div class="flex items-center justify-center gap-1.5 text-xs text-[#736d66] pt-1">
-            <svg class="w-4 h-4 text-[#a8813f]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <section class="space-y-2.5">
+            <h2 class="text-sm font-semibold heading-display px-0.5" style="color: var(--ink)">Variation Orders</h2>
+            ${vosHtml}
+          </section>
+
+          <div class="flex items-center justify-center gap-2 text-xs py-1" style="color: var(--ink-muted)">
+            <svg class="w-4 h-4 shrink-0" style="color: var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span>Deposit protected under CaseTrust-RCMA</span>
           </div>
         </div>
@@ -968,134 +1558,171 @@
     function decideVO(voId, decision) {
       const vo = state.variationOrders.find(v => v.id === voId);
       if (!vo) return;
+      const prev = vo.status;
       vo.status = decision;
       saveState();
       renderContent();
-      showToast(decision === "approved" ? `${voId} approved (+${formatCurrency(vo.amount)})` : `${voId} declined`);
+      haptic(14);
+      showToast(decision === "approved" ? `${voId} approved (+${formatCurrency(vo.amount)})` : `${voId} declined`, () => {
+        vo.status = prev;
+        saveState();
+        renderContent();
+      });
     }
 
     function openMilestoneDetail(id) {
       const m = state.milestones.find(x => x.id === id);
       if (!m) return;
-      if (m.status === "due") { openReleaseSignoffModal(id); return; }
-      openModal(`
+      if (m.status === "due") { openReleaseSignoffSheet(id); return; }
+      openSheet(`
         <div class="space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-xs uppercase tracking-[0.12em] text-[#736d66]">Milestone ${m.id}</div>
-              <h3 class="text-base font-semibold text-[#1e1e1e]">${m.name}</h3>
+              <div class="text-xs font-medium" style="color: var(--ink-muted)">Milestone ${m.id}</div>
+              <h3 class="text-lg font-semibold heading-display" style="color: var(--ink)">${m.name}</h3>
             </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+            <button onclick="closeSheet()" aria-label="Close" class="hit-44 pressable"><span class="w-8 h-8 rounded-full surface-muted flex items-center justify-center text-sm">✕</span></button>
           </div>
-          <div class="rounded-xl bg-[#f4f0e9] p-3.5 flex items-center justify-between">
-            <span class="text-xs text-[#625d57]">Amount</span>
-            <span class="text-lg font-semibold tabular text-[#1e1e1e]">${formatCurrency(m.amount)}</span>
+          <div class="rounded-2xl surface-muted p-4 flex items-center justify-between">
+            <span class="text-xs font-medium" style="color: var(--ink-secondary)">Contract Amount</span>
+            <span class="text-xl font-bold tabular" style="color: var(--ink)">${formatCurrency(m.amount)}</span>
           </div>
           <div class="space-y-2">
-            <div class="text-xs font-semibold uppercase tracking-wider text-[#625d57]">Deliverables</div>
-            ${m.deliverables.map(d => `<div class="flex items-start gap-2 text-xs text-[#4a4744]"><span class="text-[#a8813f]">✓</span><span>${d}</span></div>`).join("")}
+            <div class="text-xs font-semibold" style="color: var(--ink-secondary)">Verified Deliverables</div>
+            ${m.deliverables.map(d => `<div class="flex items-start gap-2.5 text-sm" style="color: var(--ink)"><span style="color: var(--accent)">✓</span><span>${d}</span></div>`).join("")}
           </div>
           ${m.signature ? `
-            <div class="rounded-xl border border-[#1e1e1e]/10 bg-white p-2.5">
-              <div class="text-[11px] uppercase tracking-wider text-[#736d66] mb-1">Client Signature</div>
-              <img src="${m.signature}" alt="Signature" class="h-14 object-contain" />
+            <div class="rounded-2xl border p-3" style="background: var(--surface); border-color: var(--border)">
+              <div class="text-xs font-medium mb-1" style="color: var(--ink-muted)">Client Digital Signature</div>
+              <img src="${m.signature}" alt="Client signature" class="h-14 object-contain" />
             </div>
           ` : ""}
           ${m.status === "paid" ? `
-            <div class="pt-3 border-t border-[#1e1e1e]/8 flex items-center justify-between text-xs text-[#736d66]">
-              <span>Receipt ${m.ref}</span>
-              <span class="font-medium text-[#1e1e1e]">Paid ${m.paidDate}</span>
+            <div class="pt-3 border-t flex items-center justify-between text-xs" style="border-color: var(--border); color: var(--ink-muted)">
+              <span class="font-mono-data">${m.ref}</span>
+              <span class="font-semibold" style="color: var(--ink)">Paid ${m.paidDate}</span>
             </div>
-          ` : `<div class="text-xs text-[#736d66]">Unlocks once the previous milestone is signed off.</div>`}
+          ` : `<div class="text-xs" style="color: var(--ink-muted)">Unlocks automatically after the previous milestone is signed off.</div>`}
         </div>
       `);
     }
 
-    // Digital Signature Canvas for Milestone Sign-Off
+    // High-DPI Retina Signature Pad + Emil Kowalski Hold-to-Release Button
     let sigCanvas = null, sigCtx = null, sigDrawing = false, sigHasStroke = false;
+    let holdTimer = null;
 
-    function openReleaseSignoffModal(id) {
+    function openReleaseSignoffSheet(id) {
       const m = state.milestones.find(x => x.id === id);
       if (!m) return;
       sigHasStroke = false;
-      openModal(`
-        <div class="space-y-3.5">
+      openSheet(`
+        <div class="space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-xs uppercase tracking-[0.12em] text-[#a8813f] font-semibold">Client Sign-Off</div>
-              <h3 class="text-base font-semibold text-[#1e1e1e]">Milestone ${m.id}: ${m.name}</h3>
+              <div class="text-xs font-semibold" style="color: var(--accent)">Client Sign-Off</div>
+              <h3 class="text-lg font-semibold heading-display" style="color: var(--ink)">Milestone ${m.id}: ${m.name}</h3>
             </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+            <button onclick="closeSheet()" aria-label="Close" class="hit-44 pressable"><span class="w-8 h-8 rounded-full surface-muted flex items-center justify-center text-sm">✕</span></button>
           </div>
 
-          <div class="space-y-1.5">
+          <div class="space-y-2">
             ${m.deliverables.map(d => `
-              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#1e1e1e]/10 cursor-pointer text-xs text-[#1e1e1e]">
-                <input type="checkbox" checked class="mt-0.5 accent-[#a8813f]" />
+              <label class="flex items-start gap-3 p-3 rounded-2xl border cursor-pointer text-xs leading-snug" style="background: var(--surface); border-color: var(--border); color: var(--ink)">
+                <input type="checkbox" checked class="mt-0.5 w-4 h-4 accent-[#9a7332] shrink-0" />
                 <span>${d}</span>
               </label>
             `).join("")}
           </div>
 
-          <!-- Signature Pad -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-medium text-[#625d57]">Draw signature to authorise</span>
-              <button onclick="clearSignaturePad()" class="text-[#a8813f] font-medium">Clear</button>
+              <span class="font-semibold" style="color: var(--ink-secondary)">Sign with your finger</span>
+              <button onclick="clearSignaturePad()" class="min-h-[36px] px-2 font-semibold" style="color: var(--accent)">Clear</button>
             </div>
-            <div class="rounded-xl border border-dashed border-[#1e1e1e]/25 bg-white overflow-hidden touch-none">
-              <canvas id="sig-canvas" width="330" height="100" class="w-full h-[100px] block cursor-crosshair"></canvas>
+            <div class="rounded-2xl border border-dashed overflow-hidden bg-white" style="border-color: var(--border-strong); touch-action: none;">
+              <canvas id="sig-canvas" width="660" height="200" class="w-full h-[104px] block cursor-crosshair"></canvas>
             </div>
           </div>
 
-          <button onclick="confirmReleaseMilestone(${m.id})" class="w-full py-3.5 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
-            Confirm &amp; Release ${formatCurrency(m.amount)}
+          <!-- Asymmetric Hold-to-Release Button (1.15s linear fill, instant ease-out cancel) -->
+          <button id="hold-release-btn" class="hold-btn relative w-full min-h-[54px] rounded-2xl bg-[#161513] text-[#e0cfa9] overflow-hidden pressable select-none" style="touch-action: none;">
+            <span class="hold-btn-fill absolute inset-0 bg-[#9a7332] pointer-events-none"></span>
+            <span id="hold-btn-label" class="relative z-10 text-xs font-semibold tracking-[0.14em] uppercase">
+              Hold to Release ${formatCurrency(m.amount)}
+            </span>
           </button>
+          <p class="text-center text-[11px]" style="color: var(--ink-muted)">Press and hold for 1 second to prevent accidental release</p>
         </div>
       `);
       initSignaturePad();
+      initHoldToRelease(m.id);
+    }
+
+    function initHoldToRelease(id) {
+      const btn = document.getElementById("hold-release-btn");
+      const lbl = document.getElementById("hold-btn-label");
+      if (!btn) return;
+
+      const startHold = (e) => {
+        e.preventDefault();
+        btn.classList.add("holding");
+        lbl.textContent = "Releasing… keep holding";
+        haptic(10);
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => {
+          btn.classList.remove("holding");
+          haptic([18, 40, 22]);
+          confirmReleaseMilestone(id);
+        }, 1150);
+      };
+
+      const cancelHold = () => {
+        clearTimeout(holdTimer);
+        btn.classList.remove("holding");
+        const m = state.milestones.find(x => x.id === id);
+        if (lbl && m) lbl.textContent = `Hold to Release ${formatCurrency(m.amount)}`;
+      };
+
+      btn.addEventListener("pointerdown", startHold);
+      btn.addEventListener("pointerup", cancelHold);
+      btn.addEventListener("pointerleave", cancelHold);
+      btn.addEventListener("pointercancel", cancelHold);
     }
 
     function initSignaturePad() {
       sigCanvas = document.getElementById("sig-canvas");
       if (!sigCanvas) return;
       sigCtx = sigCanvas.getContext("2d");
-      sigCtx.strokeStyle = "#1e1e1e";
-      sigCtx.lineWidth = 2.2;
+      sigCtx.strokeStyle = "#161513";
+      sigCtx.lineWidth = 4;
       sigCtx.lineCap = "round";
       sigCtx.lineJoin = "round";
 
       const getPos = (e) => {
         const rect = sigCanvas.getBoundingClientRect();
-        const pt = e.touches ? e.touches[0] : e;
         return {
-          x: (pt.clientX - rect.left) * (sigCanvas.width / rect.width),
-          y: (pt.clientY - rect.top) * (sigCanvas.height / rect.height)
+          x: (e.clientX - rect.left) * (sigCanvas.width / rect.width),
+          y: (e.clientY - rect.top) * (sigCanvas.height / rect.height)
         };
       };
-      const start = (e) => {
+      sigCanvas.addEventListener("pointerdown", (e) => {
         e.preventDefault();
+        sigCanvas.setPointerCapture(e.pointerId);
         sigDrawing = true;
         sigHasStroke = true;
         const p = getPos(e);
         sigCtx.beginPath();
         sigCtx.moveTo(p.x, p.y);
-      };
-      const move = (e) => {
+      });
+      sigCanvas.addEventListener("pointermove", (e) => {
         if (!sigDrawing) return;
         e.preventDefault();
         const p = getPos(e);
         sigCtx.lineTo(p.x, p.y);
         sigCtx.stroke();
-      };
-      const end = () => { sigDrawing = false; };
-
-      sigCanvas.addEventListener("mousedown", start);
-      sigCanvas.addEventListener("mousemove", move);
-      window.addEventListener("mouseup", end);
-      sigCanvas.addEventListener("touchstart", start, { passive: false });
-      sigCanvas.addEventListener("touchmove", move, { passive: false });
-      sigCanvas.addEventListener("touchend", end);
+      });
+      sigCanvas.addEventListener("pointerup", () => { sigDrawing = false; });
+      sigCanvas.addEventListener("pointercancel", () => { sigDrawing = false; });
     }
 
     function clearSignaturePad() {
@@ -1118,14 +1745,14 @@
         state.milestones[idx + 1].status = "due";
       }
       saveState();
-      closeModal();
-      renderContent();
-      showToast(`Milestone ${id} signed & released`);
+      closeSheet();
+      renderAll();
+      showToast(`Milestone ${id} (${formatCurrency(state.milestones[idx].amount)}) released`);
     }
 
-    // ==============================================
-    // TAB 3: DEFECT REPORTING (List -> Detail + Full-Screen Annotated Photo + Notes)
-    // ==============================================
+    // ============================================================
+    // TAB 3: DEFECTS (List -> Detail + Sliding Segmented Control + Pin Studio)
+    // ============================================================
     function renderDefectsScreen() {
       const { resolved, total, open } = getDefectCounts();
       const resolvedCount = state.defects.filter(d => d.status === "resolved").length;
@@ -1135,82 +1762,82 @@
         if (!d) { state.viewingDefectDetail = false; }
         else {
           const badgeHtml = d.status === "resolved"
-            ? `<span class="px-2.5 py-0.5 rounded-full bg-[#e6f6e9] text-[#1f6b32] text-xs font-semibold">RESOLVED</span>`
-            : `<span class="px-2.5 py-0.5 rounded-full bg-[#a8813f] text-white text-xs font-semibold">IN PROGRESS</span>`;
+            ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold" style="background: var(--success-bg); color: var(--success-ink)">Resolved</span>`
+            : `<span class="px-2.5 py-1 rounded-full bg-[#9a7332] text-white text-xs font-semibold">In Progress</span>`;
 
           const timelineHtml = d.timeline.map((step, i) => {
             const isLast = i === d.timeline.length - 1;
             return `
-              <div class="flex items-start gap-3 relative ${isLast ? "" : "pb-3"}">
-                ${!isLast ? `<div class="absolute left-[5px] top-3.5 bottom-0 w-px ${step.done ? "bg-[#a8813f]" : "bg-[#e2ddd3]"}"></div>` : ""}
-                <span class="mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${step.done ? "bg-[#a8813f]" : "bg-[#dcd6cb]"}"></span>
+              <div class="flex items-start gap-3 relative ${isLast ? "" : "pb-3.5"}">
+                ${!isLast ? `<div class="absolute left-[5px] top-3.5 bottom-0 w-px" style="background: ${step.done ? "var(--accent)" : "var(--border-strong)"}"></div>` : ""}
+                <span class="mt-1 w-2.5 h-2.5 rounded-full shrink-0" style="background: ${step.done ? "var(--accent)" : "var(--border-strong)"}"></span>
                 <div class="flex-1 flex items-center justify-between gap-2 text-xs">
-                  <span class="${step.done ? "text-[#1e1e1e] font-medium" : "text-[#736d66]"}">${step.label}</span>
-                  <span class="text-[#736d66] shrink-0">${step.time}</span>
+                  <span class="${step.done ? "font-semibold" : ""}" style="color: ${step.done ? "var(--ink)" : "var(--ink-muted)"}">${step.label}</span>
+                  <span class="shrink-0" style="color: var(--ink-muted)">${step.time}</span>
                 </div>
               </div>
             `;
           }).join("");
 
           const notesHtml = (d.notes || []).map(n => `
-            <div class="rounded-xl bg-[#f4f0e9] px-3 py-2 text-xs space-y-0.5">
-              <div class="flex justify-between text-[#736d66]">
-                <span class="font-semibold text-[#1e1e1e]">${n.by}</span>
+            <div class="rounded-2xl surface-muted px-3.5 py-2.5 text-xs space-y-1">
+              <div class="flex justify-between" style="color: var(--ink-muted)">
+                <span class="font-semibold" style="color: var(--ink)">${n.by}</span>
                 <span>${n.time}</span>
               </div>
-              <p class="text-[#4a4744]">${n.text}</p>
+              <p class="leading-relaxed" style="color: var(--ink-secondary)">${n.text}</p>
             </div>
           `).join("");
 
           return `
-            <div class="space-y-4 screen-enter">
+            <div class="space-y-4 view-enter">
               <div class="flex items-center justify-between gap-2">
-                <button onclick="backToDefectList()" class="inline-flex items-center gap-1 text-xs font-semibold text-[#1e1e1e] py-1">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                <button onclick="backToDefectList()" class="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold pressable" style="color: var(--ink)">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
                   All Defects
                 </button>
                 ${badgeHtml}
               </div>
 
-              <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-4 space-y-3.5">
+              <div class="card-surface rounded-[24px] p-4 space-y-4">
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <div class="text-[11px] tracking-[0.14em] uppercase text-[#736d66]">DEFECT #${d.id} · ${d.room}</div>
-                    <h2 class="text-base font-semibold text-[#1e1e1e] mt-0.5">${d.title}</h2>
+                    <div class="text-xs font-medium" style="color: var(--ink-muted)">Defect #${d.id} · ${d.room}</div>
+                    <h1 class="text-lg font-semibold heading-display mt-0.5" style="color: var(--ink)">${d.title}</h1>
                   </div>
-                  <span class="px-2 py-0.5 rounded-full bg-[#f4f0e9] text-[#7a5c28] text-[11px] font-medium">${d.priority || "Standard"}</span>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold shrink-0" style="background: var(--accent-soft); color: var(--accent)">${d.priority || "Standard"}</span>
                 </div>
 
-                <!-- Annotated Photo (TAP FOR FULL-SCREEN WITH PIN + 2x ZOOM!) -->
-                <div onclick="openFullscreenDefect(${d.id})" class="relative h-[200px] rounded-2xl overflow-hidden bg-[#1e1e1e] border border-[#1e1e1e]/10 cursor-pointer group">
+                <!-- Annotated Defect Photo: Tap for Full-Screen Studio Viewer with 2.2x Pin Zoom -->
+                <div onclick="openFullscreenDefect(${d.id})" role="button" tabindex="0" aria-label="Open full-screen annotated photo for Defect #${d.id}" class="relative h-[220px] rounded-2xl overflow-hidden bg-[#161513] pressable border" style="border-color: var(--border)">
                   <img src="${d.photo}" alt="${d.title}" class="w-full h-full object-cover" />
-                  <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur text-white text-[11px] font-medium">
-                    Tap for full screen
+                  <div class="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-black/55 backdrop-blur flex items-center justify-center text-white" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
                   </div>
                   <div class="absolute -translate-x-1/2 -translate-y-1/2" style="left: ${d.pin.x}%; top: ${d.pin.y}%;">
-                    <div class="relative w-6 h-6 rounded-full bg-[#dccba9] border-2 border-[#1e1e1e] shadow-lg text-[#dccba9] pulse-ring flex items-center justify-center">
-                      <div class="w-2 h-2 rounded-full bg-[#1e1e1e]"></div>
+                    <div class="relative w-6 h-6 rounded-full bg-[#e0cfa9] border-2 border-[#161513] shadow-lg text-[#e0cfa9] pulse-ring flex items-center justify-center">
+                      <div class="w-2 h-2 rounded-full bg-[#161513]"></div>
                     </div>
                   </div>
                 </div>
 
-                <p class="text-sm text-[#4a4744] leading-relaxed">${d.desc}</p>
+                <p class="text-sm leading-relaxed" style="color: var(--ink-secondary)">${d.desc}</p>
 
                 <!-- 4-Step Timeline -->
-                <div class="pt-3 border-t border-[#1e1e1e]/8">${timelineHtml}</div>
+                <div class="pt-3 border-t" style="border-color: var(--border)">${timelineHtml}</div>
 
-                <!-- Activity Notes -->
-                <div class="pt-2 border-t border-[#1e1e1e]/8 space-y-2">
-                  <div class="text-[11px] font-semibold uppercase tracking-wider text-[#736d66]">Activity Notes</div>
-                  ${notesHtml || `<div class="text-xs text-[#736d66]">No comments yet.</div>`}
-                  <div class="flex gap-1.5 pt-1">
-                    <input id="defect-note-input" type="text" placeholder="Add a note for the site team..." class="flex-1 rounded-xl border border-[#1e1e1e]/15 bg-[#fbfaf7] px-3 py-2 text-xs focus:outline-none focus:border-[#a8813f]" />
-                    <button onclick="addDefectNote(${d.id})" class="px-3 py-2 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold">Send</button>
+                <!-- Notes Thread -->
+                <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border)">
+                  <div class="text-xs font-semibold" style="color: var(--ink-secondary)">Site Notes</div>
+                  ${notesHtml || `<div class="text-xs" style="color: var(--ink-muted)">No comments yet.</div>`}
+                  <div class="flex gap-2 pt-1">
+                    <input id="defect-note-input" type="text" enterkeyhint="send" placeholder="Add a note for site team…" class="flex-1 min-h-[44px] rounded-xl border px-3.5" style="background: var(--bg); border-color: var(--border-strong)" onkeydown="if(event.key==='Enter') addDefectNote(${d.id})" />
+                    <button onclick="addDefectNote(${d.id})" class="min-h-[44px] px-4 rounded-xl bg-[#161513] text-[#e0cfa9] text-xs font-semibold pressable">Send</button>
                   </div>
                 </div>
 
                 ${d.status !== "resolved" ? `
-                  <button onclick="resolveDefect(${d.id})" class="w-full py-3 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
+                  <button onclick="resolveDefect(${d.id})" class="w-full min-h-[48px] rounded-2xl bg-[#161513] text-[#e0cfa9] text-xs font-semibold tracking-[0.12em] uppercase pressable">
                     ${state.role === "team" ? "Mark Rectified & Close" : "Verify & Sign Off Defect"}
                   </button>
                 ` : ""}
@@ -1226,6 +1853,7 @@
         if (state.defectFilter === "resolved") return d.status === "resolved";
         return true;
       });
+      const filterIdx = state.defectFilter === "open" ? 1 : state.defectFilter === "resolved" ? 2 : 0;
 
       const segments = [
         { key: "all", label: `All (${state.defects.length})` },
@@ -1235,63 +1863,64 @@
 
       const cardsHtml = filtered.map(item => {
         const latestDone = [...item.timeline].reverse().find(t => t.done) || item.timeline[0];
-        const statusDot = item.status === "resolved"
-          ? `<span class="px-2 py-0.5 rounded-full bg-[#e6f6e9] text-[#1f6b32] text-[10px] font-semibold">RESOLVED</span>`
-          : `<span class="px-2 py-0.5 rounded-full bg-[#a8813f]/15 text-[#7a5c28] text-[10px] font-semibold">IN PROGRESS</span>`;
+        const statusPill = item.status === "resolved"
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0" style="background: var(--success-bg); color: var(--success-ink)">Resolved</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0" style="background: var(--accent-soft); color: var(--accent)">In Progress</span>`;
 
         return `
-          <button onclick="selectDefect(${item.id})" class="w-full text-left rounded-2xl bg-white border border-[#1e1e1e]/8 hover:border-[#a8813f]/50 p-3 flex items-center gap-3 transition group">
-            <div class="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-[#1e1e1e]">
+          <button onclick="selectDefect(${item.id})" class="w-full text-left card-surface rounded-2xl p-3 flex items-center gap-3.5 pressable hover-lift">
+            <div class="relative w-[68px] h-[68px] rounded-xl overflow-hidden shrink-0 bg-[#161513]">
               <img src="${item.photo}" alt="${item.title}" class="w-full h-full object-cover" />
-              <div class="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-[#dccba9] border border-[#1e1e1e]" style="left: ${item.pin.x}%; top: ${item.pin.y}%;"></div>
+              <div class="absolute -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#e0cfa9] border-2 border-[#161513]" style="left: ${item.pin.x}%; top: ${item.pin.y}%;"></div>
             </div>
             <div class="flex-1 min-w-0 space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-semibold text-[#736d66] truncate">#${item.id} · ${item.room}</span>
-                ${statusDot}
+                <span class="text-xs font-medium truncate" style="color: var(--ink-muted)">#${item.id} · ${item.room}</span>
+                ${statusPill}
               </div>
-              <div class="text-sm font-semibold text-[#1e1e1e] truncate">${item.title}</div>
-              <div class="text-xs text-[#736d66] truncate">${latestDone.label} · ${latestDone.time}</div>
+              <div class="text-sm font-semibold truncate" style="color: var(--ink)">${item.title}</div>
+              <div class="text-xs truncate" style="color: var(--ink-muted)">${latestDone.label} · ${latestDone.time}</div>
             </div>
-            <svg class="w-4 h-4 text-[#a8a29a] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg class="w-4 h-4 shrink-0" style="color: var(--ink-muted)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
         `;
       }).join("");
 
       return `
-        <div class="space-y-4 screen-enter">
+        <div class="space-y-4 view-enter">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <div class="text-[11px] tracking-[0.14em] uppercase text-[#736d66]">THIS PROJECT</div>
-              <div class="text-base font-semibold text-[#1e1e1e] tabular">${resolved} of ${total} resolved</div>
+              <h1 class="text-xl font-semibold heading-display" style="color: var(--ink)">Defect Log</h1>
+              <div class="text-xs tabular mt-0.5" style="color: var(--ink-muted)">${resolved} of ${total} resolved without a phone call</div>
             </div>
-            <button onclick="openNewDefectModal()" class="px-3.5 py-2 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
+            <button onclick="openNewDefectSheet()" class="min-h-[44px] px-4 rounded-2xl bg-[#161513] text-[#e0cfa9] text-xs font-semibold tracking-wider uppercase pressable">
               + Report
             </button>
           </div>
 
-          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f0ebe1]">
-            ${segments.map(seg => `
-              <button onclick="setDefectFilter('${seg.key}')" class="py-2 rounded-lg text-xs font-medium transition ${
-                state.defectFilter === seg.key ? "bg-[#1e1e1e] text-[#dccba9] shadow-sm" : "text-[#625d57]"
-              }">${seg.label}</button>
+          <!-- iOS Sliding Segmented Control -->
+          <div class="relative grid grid-cols-3 p-1 rounded-2xl surface-muted">
+            <div class="seg-thumb absolute top-1 bottom-1 left-1 rounded-xl bg-[#161513] shadow-sm pointer-events-none" style="width: calc((100% - 8px) / 3); transform: translateX(${filterIdx * 100}%);"></div>
+            ${segments.map((seg, i) => `
+              <button onclick="setDefectFilter('${seg.key}')" class="relative z-10 min-h-[40px] rounded-xl text-xs font-semibold transition-colors duration-200" style="color: ${i === filterIdx ? "#e0cfa9" : "var(--ink-secondary)"}">${seg.label}</button>
             `).join("")}
           </div>
 
           <div class="space-y-2.5">
-            ${cardsHtml || `<div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-6 text-center text-xs text-[#736d66]">No defects here.</div>`}
+            ${cardsHtml || `<div class="card-surface rounded-2xl p-6 text-center text-xs" style="color: var(--ink-muted)">All clear — no defects in this view.</div>`}
           </div>
         </div>
       `;
     }
 
-    function setDefectFilter(f) { state.defectFilter = f; renderContent(); }
+    function setDefectFilter(f) { state.defectFilter = f; renderContent(); haptic(6); }
     function selectDefect(id) {
       state.selectedDefectId = id;
       state.viewingDefectDetail = true;
-      showHeader();
+      revealHeader();
       renderContent();
       contentEl.scrollTo({ top: 0, behavior: "smooth" });
+      haptic(8);
     }
     function backToDefectList() { state.viewingDefectDetail = false; renderContent(); }
 
@@ -1305,98 +1934,150 @@
       d.notes.push({ by: state.role === "team" ? "Site Supervisor" : "You", time: "Just now", text });
       saveState();
       renderContent();
-      showToast("Note posted to defect #" + id);
+      haptic(10);
+      showToast("Note posted to Defect #" + id);
     }
 
     function resolveDefect(id) {
       const d = state.defects.find(x => x.id === id);
       if (!d) return;
+      const prevStatus = d.status;
+      const prevTimeline = JSON.parse(JSON.stringify(d.timeline));
       d.status = "resolved";
       d.timeline.forEach(t => { t.done = true; if (t.time === "Pending") t.time = "Just now"; });
       saveState();
       renderAll();
-      showToast(`Defect #${id} closed & signed off`);
+      haptic(16);
+      showToast(`Defect #${id} closed & signed off`, () => {
+        d.status = prevStatus;
+        d.timeline = prevTimeline;
+        saveState();
+        renderAll();
+      });
     }
 
-    // New Defect Composer with Pin-Drop + Camera Upload
-    let draftPin = { x: 52, y: 46 };
-    let draftPhotoKey = "carpentry";
-    let draftCustomPhoto = null;
-    let draftPriority = "Standard";
-
-    function openNewDefectModal() {
-      draftPin = { x: 52, y: 46 };
-      draftPhotoKey = "carpentry";
-      draftCustomPhoto = null;
-      draftPriority = "Standard";
-      renderNewDefectModal();
+    // Reposition existing defect pin
+    function openRepositionPinSheet(id) {
+      const d = state.defects.find(x => x.id === id);
+      if (!d) return;
+      openSheet(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold" style="color: var(--accent)">Defect #${d.id}</div>
+              <h3 class="text-base font-semibold" style="color: var(--ink)">Tap photo to move pin</h3>
+            </div>
+            <button onclick="closeSheet()" aria-label="Close" class="hit-44 pressable"><span class="w-8 h-8 rounded-full surface-muted flex items-center justify-center text-sm">✕</span></button>
+          </div>
+          <div onclick="moveExistingPin(event, ${d.id})" class="relative h-[220px] rounded-2xl overflow-hidden cursor-crosshair bg-[#161513] border select-none" style="border-color: var(--border-strong); touch-action: none;">
+            <img src="${d.photo}" alt="${d.title}" class="w-full h-full object-cover pointer-events-none" />
+            <div id="edit-pin-marker" class="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none" style="left: ${d.pin.x}%; top: ${d.pin.y}%;">
+              <div class="relative w-7 h-7 rounded-full bg-[#e0cfa9] border-2 border-[#161513] shadow-lg text-[#e0cfa9] pulse-ring flex items-center justify-center">
+                <div class="w-2.5 h-2.5 rounded-full bg-[#161513]"></div>
+              </div>
+            </div>
+          </div>
+          <button onclick="closeSheet(); renderContent(); showToast('Pin position updated')" class="w-full min-h-[48px] rounded-2xl bg-[#161513] text-[#e0cfa9] text-xs font-semibold tracking-wider uppercase pressable">
+            Save Pin Location
+          </button>
+        </div>
+      `);
     }
 
-    function renderNewDefectModal(prefillRoom) {
+    function moveExistingPin(e, id) {
+      const d = state.defects.find(x => x.id === id);
+      if (!d) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      d.pin.x = Math.max(8, Math.min(92, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+      d.pin.y = Math.max(10, Math.min(90, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+      const marker = document.getElementById("edit-pin-marker");
+      if (marker) { marker.style.left = d.pin.x + "%"; marker.style.top = d.pin.y + "%"; }
+      saveState();
+      haptic(6);
+    }
+
+    // New Defect Composer Sheet
+    let draftPin = { x: 52, y: 46 }, draftPhotoKey = "carpentry", draftCustomPhoto = null, draftPriority = "Standard";
+
+    function openNewDefectSheet(prefillRoom = null) {
+      if (!prefillRoom) {
+        draftPin = { x: 52, y: 46 };
+        draftPhotoKey = "carpentry";
+        draftCustomPhoto = null;
+        draftPriority = "Standard";
+      }
+      renderNewDefectSheet(prefillRoom);
+    }
+
+    function renderNewDefectSheet(prefillRoom = null) {
       const photoOptions = [
         { key: "carpentry", label: "Living" },
         { key: "kitchen", label: "Kitchen" },
         { key: "wardrobe", label: "Bedroom" }
       ];
       const previewSrc = draftCustomPhoto || IMAGES[draftPhotoKey];
-      openModal(`
-        <div class="space-y-3">
+      openSheet(`
+        <div class="space-y-3.5">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-xs uppercase tracking-[0.12em] text-[#a8813f] font-semibold">Report Defect</div>
-              <h3 class="text-base font-semibold text-[#1e1e1e]">Tap photo to drop pin</h3>
+              <div class="text-xs font-semibold" style="color: var(--accent)">Report Defect</div>
+              <h3 class="text-base font-semibold" style="color: var(--ink)">Tap photo to drop pin</h3>
             </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+            <button onclick="closeSheet()" aria-label="Close" class="hit-44 pressable"><span class="w-8 h-8 rounded-full surface-muted flex items-center justify-center text-sm">✕</span></button>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
             ${photoOptions.map(o => `
-              <button onclick="setDraftPhoto('${o.key}')" class="px-2.5 py-1 rounded-full text-xs border ${
-                !draftCustomPhoto && draftPhotoKey === o.key ? "bg-[#1e1e1e] text-[#dccba9] border-[#1e1e1e]" : "bg-white text-[#625d57] border-[#1e1e1e]/12"
+              <button onclick="setDraftPhoto('${o.key}')" class="min-h-[38px] px-3 rounded-full text-xs font-semibold border pressable" style="${
+                !draftCustomPhoto && draftPhotoKey === o.key
+                  ? "background: var(--ink); color: var(--bg); border-color: var(--ink);"
+                  : "background: var(--surface); color: var(--ink-secondary); border-color: var(--border-strong);"
               }">${o.label}</button>
             `).join("")}
-            <label class="px-2.5 py-1 rounded-full text-xs border border-[#a8813f]/40 bg-[#f4f0e9] text-[#7a5c28] cursor-pointer">
+            <label class="min-h-[38px] px-3 rounded-full text-xs font-semibold inline-flex items-center cursor-pointer pressable" style="background: var(--accent-soft); color: var(--accent)">
               Camera / Photo
               <input type="file" accept="image/*" onchange="handleDefectFileUpload(event)" class="hidden" />
             </label>
           </div>
 
-          <div onclick="placeDraftPin(event)" class="relative h-[165px] rounded-2xl overflow-hidden cursor-crosshair border border-[#1e1e1e]/15 select-none bg-[#1e1e1e]">
-            <img src="${previewSrc}" alt="Defect photo" class="w-full h-full object-cover pointer-events-none" />
+          <div onclick="placeDraftPin(event)" class="relative h-[175px] rounded-2xl overflow-hidden cursor-crosshair border select-none bg-[#161513]" style="border-color: var(--border-strong); touch-action: none;">
+            <img src="${previewSrc}" alt="Defect preview" class="w-full h-full object-cover pointer-events-none" />
             <div id="draft-pin-marker" class="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none" style="left: ${draftPin.x}%; top: ${draftPin.y}%;">
-              <div class="relative w-6 h-6 rounded-full bg-[#dccba9] border-2 border-[#1e1e1e] shadow-lg text-[#dccba9] pulse-ring flex items-center justify-center">
-                <div class="w-2 h-2 rounded-full bg-[#1e1e1e]"></div>
+              <div class="relative w-6 h-6 rounded-full bg-[#e0cfa9] border-2 border-[#161513] shadow-lg text-[#e0cfa9] pulse-ring flex items-center justify-center">
+                <div class="w-2 h-2 rounded-full bg-[#161513]"></div>
               </div>
             </div>
           </div>
 
           <div class="grid grid-cols-3 gap-1.5">
             ${["Minor", "Standard", "Urgent"].map(p => `
-              <button onclick="setDraftPriority('${p}')" class="py-1.5 rounded-xl text-xs font-medium border ${
-                draftPriority === p ? "bg-[#1e1e1e] text-[#dccba9] border-[#1e1e1e]" : "bg-white text-[#625d57] border-[#1e1e1e]/12"
+              <button onclick="setDraftPriority('${p}')" class="min-h-[40px] rounded-xl text-xs font-semibold border pressable" style="${
+                draftPriority === p
+                  ? "background: var(--ink); color: var(--bg); border-color: var(--ink);"
+                  : "background: var(--surface); color: var(--ink-secondary); border-color: var(--border-strong);"
               }">${p}</button>
             `).join("")}
           </div>
 
-          <div class="space-y-2 text-xs">
-            <input id="def-title" type="text" value="Cabinet alignment gap" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2 text-sm text-[#1e1e1e]" />
-            <textarea id="def-desc" rows="2" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2 text-sm text-[#1e1e1e]">Slight 2mm gap on upper fluted panel hinge when closed.</textarea>
+          <div class="space-y-2">
+            <input id="def-title" type="text" value="Cabinet alignment gap" placeholder="Issue title" class="w-full min-h-[44px] rounded-xl border px-3.5" style="background: var(--surface); border-color: var(--border-strong)" />
+            <textarea id="def-desc" rows="2" placeholder="Describe what needs fixing…" class="w-full rounded-xl border px-3.5 py-2.5" style="background: var(--surface); border-color: var(--border-strong)">Slight 2mm gap on upper fluted panel hinge when closed.</textarea>
           </div>
 
-          <button onclick="submitNewDefect('${prefillRoom || ""}')" class="w-full py-3 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
+          <button onclick="submitNewDefect('${prefillRoom || ""}')" class="w-full min-h-[48px] rounded-2xl bg-[#161513] text-[#e0cfa9] text-xs font-semibold tracking-wider uppercase pressable">
             Log Defect &amp; Notify Site Team
           </button>
         </div>
       `);
     }
 
-    function setDraftPhoto(key) { draftCustomPhoto = null; draftPhotoKey = key; renderNewDefectModal(); }
-    function setDraftPriority(p) { draftPriority = p; renderNewDefectModal(); }
+    function setDraftPhoto(key) { draftCustomPhoto = null; draftPhotoKey = key; renderNewDefectSheet(); }
+    function setDraftPriority(p) { draftPriority = p; renderNewDefectSheet(); }
     function handleDefectFileUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => { draftCustomPhoto = reader.result; renderNewDefectModal(); };
+      reader.onload = () => { draftCustomPhoto = reader.result; renderNewDefectSheet(); };
       reader.readAsDataURL(file);
     }
     function placeDraftPin(e) {
@@ -1405,10 +2086,11 @@
       draftPin.y = Math.max(10, Math.min(90, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
       const marker = document.getElementById("draft-pin-marker");
       if (marker) { marker.style.left = draftPin.x + "%"; marker.style.top = draftPin.y + "%"; }
+      haptic(6);
     }
     function submitNewDefect(prefillRoom) {
       const title = document.getElementById("def-title").value.trim() || "Touch-up requested";
-      const desc = document.getElementById("def-desc").value.trim() || "Logged via Super App with photo annotation.";
+      const desc = document.getElementById("def-desc").value.trim() || "Logged via Super App with pin annotation.";
       const roomMap = { carpentry: "Living Lounge", kitchen: "Dry Kitchen", wardrobe: "Second Bedroom" };
       const nextId = Math.max(...state.defects.map(d => d.id)) + 1;
       state.defects.unshift({
@@ -1432,122 +2114,188 @@
       state.selectedDefectId = nextId;
       state.viewingDefectDetail = true;
       saveState();
-      closeModal();
+      closeSheet();
       renderAll();
+      haptic(15);
       showToast(`Defect #${nextId} logged & assigned`);
     }
 
-    // ==============================================
-    // TAB 4: LIFETIME WARRANTY (Official Wordmark + Service Booking)
-    // ==============================================
+    // ============================================================
+    // TAB 4: LIFETIME WARRANTY (Official Wordmark + QR + PDF Print + Service Booking)
+    // ============================================================
+    function generateMiniQR() {
+      // Crisp deterministic architectural QR vector pattern representing RR-2026-04817
+      const grid = [
+        "1111101011111",
+        "1000100110001",
+        "1010111010101",
+        "1000101110001",
+        "1111101011111",
+        "0000001100000",
+        "1011010011011",
+        "0100101100100",
+        "1111100110101",
+        "1000101011010",
+        "1010110100111",
+        "1000101110001",
+        "1111101001101"
+      ];
+      let rects = "";
+      grid.forEach((row, r) => {
+        for (let c = 0; c < row.length; c++) {
+          if (row[c] === "1") rects += `<rect x="${c * 4}" y="${r * 4}" width="3.5" height="3.5" rx="0.6" fill="#e0cfa9"/>`;
+        }
+      });
+      return `<svg viewBox="0 0 52 52" class="w-12 h-12 shrink-0" aria-label="Warranty verification QR">${rects}</svg>`;
+    }
+
     function renderWarrantyScreen() {
       const w = state.warranty;
-      const claimsHtml = (w.claims || []).map(c => `
-        <div class="rounded-xl bg-[#f4f0e9] p-3 flex items-center justify-between gap-2 text-xs">
-          <div>
-            <div class="font-semibold text-[#1e1e1e]">${c.category}</div>
-            <div class="text-[#625d57]">${c.slot}</div>
+      const claimsHtml = (w.claims || []).map((c, idx) => `
+        <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-semibold truncate" style="color: var(--ink)">${c.category}</div>
+            <div class="mt-0.5" style="color: var(--ink-muted)">${c.slot}</div>
           </div>
-          <span class="px-2 py-0.5 rounded-full bg-[#1e1e1e] text-[#dccba9] text-[10px] font-semibold">BOOKED</span>
+          <button onclick="cancelWarrantyClaim(${idx})" class="min-h-[36px] px-2.5 rounded-lg text-xs font-semibold pressable" style="background: var(--surface-2); color: var(--ink-secondary)">Cancel</button>
         </div>
       `).join("");
 
       return `
-        <div class="space-y-4 screen-enter">
-          <div class="text-xs tracking-[0.15em] uppercase text-[#736d66] font-medium">YOUR CERTIFICATE</div>
-
-          <!-- Official Obsidian Digital Certificate with Rezt+Relax Since 2000 Wordmark -->
-          <div class="relative rounded-2xl bg-[#181715] text-white p-5 space-y-5 shadow-xl overflow-hidden cert-sheen border border-[#dccba9]/25">
-            <div class="flex items-start justify-between gap-2">
-              <img src="${IMAGES.wordmark}" alt="Rezt+Relax Interior Design Since 2000" class="h-10 w-auto object-contain" />
-              <div class="inline-flex items-center gap-1.5 text-[11px] text-[#7ee08a] font-medium shrink-0 pt-0.5">
-                <span class="w-2 h-2 rounded-full bg-[#7ee08a] shadow-[0_0_8px_#7ee08a]"></span>
-                ACTIVE
+        <div class="space-y-5 view-enter">
+          <!-- Official Obsidian Digital Certificate Card -->
+          <div class="relative rounded-[26px] bg-[#141311] text-[#f6f3ec] p-5 space-y-5 shadow-xl overflow-hidden cert-sheen border border-[#e0cfa9]/25">
+            <div class="flex items-start justify-between gap-3">
+              <img src="${IMAGES.wordmark}" alt="Rezt+Relax Interior Design Since 2000" class="h-11 w-auto object-contain" />
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#89e89f]/15 text-[11px] text-[#89e89f] font-semibold shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#89e89f]"></span>
+                Active
               </div>
             </div>
 
-            <div>
-              <div class="font-serif-editorial italic text-2xl text-white leading-tight">Lifetime Warranty</div>
-              <div class="text-xs text-white/60 mt-1">${w.property}</div>
+            <div class="flex items-end justify-between gap-3">
+              <div>
+                <h1 class="font-serif-ed italic text-[32px] font-semibold leading-none text-white">Lifetime Warranty</h1>
+                <div class="text-xs text-white/65 mt-1.5">${w.property}</div>
+              </div>
+              <div class="p-1.5 rounded-xl bg-white/[0.06] border border-[#e0cfa9]/20">
+                ${generateMiniQR()}
+              </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 pt-4 border-t border-white/12">
+            <div class="grid grid-cols-2 gap-3 pt-4 border-t border-white/15">
               <div>
-                <div class="text-[10px] tracking-[0.14em] uppercase text-white/45">CERTIFICATE</div>
-                <div class="text-xs font-mono text-white mt-0.5">${w.certId}</div>
+                <div class="text-[10px] tracking-[0.14em] uppercase text-white/45">Certificate ID</div>
+                <button onclick="copyCertId()" class="font-mono-data text-xs text-white mt-0.5 inline-flex items-center gap-1.5 pressable">
+                  <span>${w.certId}</span>
+                  <svg class="w-3.5 h-3.5 text-[#e0cfa9]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
               </div>
               <div>
-                <div class="text-[10px] tracking-[0.14em] uppercase text-white/45">TRANSFERS WITH HOME</div>
-                <div class="text-xs font-semibold text-[#dccba9] mt-0.5">Yes · Full Coverage</div>
+                <div class="text-[10px] tracking-[0.14em] uppercase text-white/45">Transfers With Home</div>
+                <div class="text-xs font-semibold text-[#e0cfa9] mt-0.5">Yes · Full Coverage</div>
               </div>
             </div>
           </div>
 
-          <!-- Actions -->
+          <!-- Primary Certificate Actions -->
           <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="downloadCertificate()" class="py-3 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
-              DOWNLOAD PDF
+            <button onclick="printCertificatePDF()" class="min-h-[48px] rounded-2xl bg-[#161513] text-[#e0cfa9] text-xs font-semibold tracking-wider uppercase pressable">
+              Save / Print PDF
             </button>
-            <button onclick="openShareWarrantyModal()" class="py-3 rounded-xl bg-white border border-[#1e1e1e]/15 text-[#1e1e1e] text-xs font-semibold tracking-wider uppercase">
-              SHARE / TRANSFER
+            <button onclick="openShareWarrantySheet()" class="min-h-[48px] rounded-2xl card-surface text-xs font-semibold tracking-wider uppercase pressable" style="color: var(--ink)">
+              Transfer / Share
             </button>
           </div>
 
-          <!-- Book Warranty Service CTA -->
-          <button onclick="openWarrantyClaimModal()" class="w-full py-3 rounded-xl bg-[#f4f0e9] hover:bg-[#eae2d3] border border-[#a8813f]/30 text-[#7a5c28] text-xs font-semibold tracking-wider uppercase transition">
+          <!-- Book Service Visit -->
+          <button onclick="openWarrantyClaimSheet()" class="w-full min-h-[48px] rounded-2xl text-xs font-semibold tracking-wider uppercase pressable border" style="background: var(--accent-soft); border-color: var(--border); color: var(--accent)">
             + Book Complimentary Warranty Service
           </button>
 
-          ${claimsHtml ? `<div class="space-y-2"><div class="text-xs tracking-[0.14em] uppercase text-[#736d66] font-medium">SCHEDULED SERVICES</div>${claimsHtml}</div>` : ""}
+          ${claimsHtml ? `<section class="space-y-2"><h2 class="text-sm font-semibold heading-display px-0.5" style="color: var(--ink)">Scheduled Visits</h2>${claimsHtml}</section>` : ""}
 
-          <!-- Guarantees -->
-          <div class="rounded-2xl bg-white border border-[#1e1e1e]/8 p-4 space-y-2 text-xs text-[#4a4744]">
-            <div class="flex items-start gap-2"><span class="text-[#a8813f] font-semibold">—</span><span>No expiry date, for as long as the mechanism lasts</span></div>
-            <div class="flex items-start gap-2"><span class="text-[#a8813f] font-semibold">—</span><span>Passes in full to the next owner when you sell</span></div>
-            <div class="flex items-start gap-2"><span class="text-[#a8813f] font-semibold">—</span><span>Lodged automatically on handover day</span></div>
+          <!-- Coverage Summary -->
+          <div class="card-surface rounded-2xl p-4 space-y-2.5 text-xs leading-relaxed" style="color: var(--ink-secondary)">
+            <div class="flex items-start gap-2.5"><span class="font-bold" style="color: var(--accent)">—</span><span>No expiry date, for as long as the mechanism lasts.</span></div>
+            <div class="flex items-start gap-2.5"><span class="font-bold" style="color: var(--accent)">—</span><span>Passes in full to the next homeowner when you sell.</span></div>
+            <div class="flex items-start gap-2.5"><span class="font-bold" style="color: var(--accent)">—</span><span>Lodged automatically the day keys are handed over.</span></div>
           </div>
 
           <!-- Registration Metadata -->
-          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-[#1e1e1e]/10 text-xs">
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t text-xs" style="border-color: var(--border)">
             <div>
-              <div class="tracking-[0.12em] uppercase text-[#736d66]">REGISTERED</div>
-              <div class="font-semibold text-[#1e1e1e] mt-0.5">${w.registered}</div>
+              <div style="color: var(--ink-muted)">Registered</div>
+              <div class="font-semibold text-sm mt-0.5" style="color: var(--ink)">${w.registered}</div>
             </div>
             <div>
-              <div class="tracking-[0.12em] uppercase text-[#736d66]">YOUR DESIGNERS</div>
-              <div class="font-semibold text-[#1e1e1e] mt-0.5">${w.designers}</div>
+              <div style="color: var(--ink-muted)">Your Designers</div>
+              <div class="font-semibold text-sm mt-0.5" style="color: var(--ink)">${w.designers}</div>
             </div>
           </div>
         </div>
       `;
     }
 
-    function openWarrantyClaimModal() {
-      openModal(`
-        <div class="space-y-3.5">
+    function copyCertId() {
+      if (navigator.clipboard) navigator.clipboard.writeText(state.warranty.certId).catch(() => {});
+      haptic(8);
+      showToast(`Copied ${state.warranty.certId}`);
+    }
+
+    function printCertificatePDF() {
+      const w = state.warranty;
+      const printEl = document.getElementById("print-certificate");
+      printEl.innerHTML = `
+        <div style="max-width:680px;margin:0 auto;border:2px solid #9a7332;padding:40px;font-family:Georgia,serif;">
+          <div style="background:#161513;padding:24px;border-radius:12px;margin-bottom:28px;display:flex;justify-content:space-between;align-items:center;">
+            <img src="${IMAGES.wordmark}" style="height:44px;" />
+            <span style="color:#89e89f;font-family:sans-serif;font-size:12px;font-weight:700;letter-spacing:0.12em;">ACTIVE FOR LIFE</span>
+          </div>
+          <h1 style="font-size:34px;margin:0 0 8px;">Lifetime Warranty Certificate</h1>
+          <p style="font-family:sans-serif;color:#57524b;margin:0 0 28px;">Issued to <strong>${w.owner}</strong> · ${w.property}</p>
+          <table style="width:100%;font-family:sans-serif;font-size:14px;border-collapse:collapse;">
+            <tr><td style="padding:10px 0;border-bottom:1px solid #e5e0d5;color:#69635a;">Certificate ID</td><td style="padding:10px 0;border-bottom:1px solid #e5e0d5;font-weight:600;text-align:right;">${w.certId}</td></tr>
+            <tr><td style="padding:10px 0;border-bottom:1px solid #e5e0d5;color:#69635a;">Registered Date</td><td style="padding:10px 0;border-bottom:1px solid #e5e0d5;font-weight:600;text-align:right;">${w.registered}</td></tr>
+            <tr><td style="padding:10px 0;border-bottom:1px solid #e5e0d5;color:#69635a;">Lead Designers</td><td style="padding:10px 0;border-bottom:1px solid #e5e0d5;font-weight:600;text-align:right;">${w.designers}</td></tr>
+            <tr><td style="padding:10px 0;color:#69635a;">Transferable</td><td style="padding:10px 0;font-weight:600;text-align:right;color:#9a7332;">Yes — Passes in full to next owner</td></tr>
+          </table>
+        </div>
+      `;
+      showToast("Opening printable PDF certificate…");
+      setTimeout(() => window.print(), 250);
+    }
+
+    function openWarrantyClaimSheet() {
+      openSheet(`
+        <div class="space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-xs uppercase tracking-[0.12em] text-[#a8813f] font-semibold">Lifetime Warranty</div>
-              <h3 class="text-base font-semibold text-[#1e1e1e]">Book Service Visit</h3>
+              <div class="text-xs font-semibold" style="color: var(--accent)">Lifetime Warranty</div>
+              <h3 class="text-base font-semibold" style="color: var(--ink)">Book Complimentary Service</h3>
             </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+            <button onclick="closeSheet()" aria-label="Close" class="hit-44 pressable"><span class="w-8 h-8 rounded-full surface-muted flex items-center justify-center text-sm">✕</span></button>
           </div>
-          <div class="space-y-2.5 text-xs">
-            <label class="block text-[#625d57] font-medium">Coverage Item</label>
-            <select id="wc-cat" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-sm">
-              <option>Blum Soft-Close Hinges &amp; Tracks</option>
-              <option>Carpentry &amp; Laminate Alignment</option>
-              <option>Plumbing &amp; Silicone Sealant</option>
-              <option>Electrical &amp; Recessed Lighting</option>
-            </select>
-            <label class="block text-[#625d57] font-medium pt-1">Preferred Slot</label>
-            <select id="wc-slot" class="w-full rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-sm">
-              <option>Next Tuesday · 10:00 AM – 12:00 PM</option>
-              <option>Next Thursday · 2:00 PM – 4:00 PM</option>
-              <option>Next Saturday · 10:00 AM – 12:00 PM</option>
-            </select>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5" style="color: var(--ink-secondary)">Covered Item</label>
+              <select id="wc-cat" class="w-full min-h-[46px] rounded-xl border px-3" style="background: var(--surface); border-color: var(--border-strong)">
+                <option>Blum Soft-Close Hinges &amp; Tracks</option>
+                <option>Carpentry &amp; Laminate Alignment</option>
+                <option>Plumbing &amp; Silicone Sealant</option>
+                <option>Electrical &amp; Recessed Lighting</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5" style="color: var(--ink-secondary)">Preferred Appointment</label>
+              <select id="wc-slot" class="w-full min-h-[46px] rounded-xl border px-3" style="background: var(--surface); border-color: var(--border-strong)">
+                <option>Next Tuesday · 10:00 AM – 12:00 PM</option>
+                <option>Next Thursday · 2:00 PM – 4:00 PM</option>
+                <option>Next Saturday · 10:00 AM – 12:00 PM</option>
+              </select>
+            </div>
           </div>
-          <button onclick="submitWarrantyClaim()" class="w-full py-3 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold tracking-wider uppercase">
+          <button onclick="submitWarrantyClaim()" class="w-full min-h-[48px] rounded-2xl bg-[#161513] text-[#e0cfa9] text-xs font-semibold tracking-wider uppercase pressable">
             Confirm Free Service Visit
           </button>
         </div>
@@ -1560,51 +2308,40 @@
       if (!state.warranty.claims) state.warranty.claims = [];
       state.warranty.claims.unshift({ category, slot });
       saveState();
-      closeModal();
+      closeSheet();
       renderContent();
-      showToast("Warranty visit confirmed — technician assigned");
+      haptic(14);
+      showToast("Service visit confirmed");
     }
 
-    function downloadCertificate() {
-      const w = state.warranty;
-      const content = [
-        "REZT+RELAX — LIFETIME WARRANTY CERTIFICATE",
-        "==========================================",
-        `Certificate ID: ${w.certId}`,
-        `Status:         ACTIVE FOR LIFE`,
-        `Property:       ${w.property}`,
-        `Homeowner:      ${w.owner}`,
-        `Registered:     ${w.registered}`,
-        `Designers:      ${w.designers}`,
-        `Transferable:   Yes — passes in full to the next owner`
-      ].join("\n");
-      const blob = new Blob([content], { type: "text/plain" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${w.certId}-Lifetime-Warranty.txt`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(`Certificate ${w.certId} downloaded`);
+    function cancelWarrantyClaim(idx) {
+      const removed = state.warranty.claims.splice(idx, 1)[0];
+      saveState();
+      renderContent();
+      showToast("Service visit cancelled", () => {
+        state.warranty.claims.splice(idx, 0, removed);
+        saveState();
+        renderContent();
+      });
     }
 
-    function openShareWarrantyModal() {
+    function openShareWarrantySheet() {
       const w = state.warranty;
-      openModal(`
+      openSheet(`
         <div class="space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-xs uppercase tracking-[0.12em] text-[#a8813f] font-semibold">Warranty Transfer</div>
-              <h3 class="text-base font-semibold text-[#1e1e1e]">${w.certId}</h3>
+              <div class="text-xs font-semibold" style="color: var(--accent)">Ownership Transfer</div>
+              <h3 class="text-base font-semibold" style="color: var(--ink)">${w.certId}</h3>
             </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+            <button onclick="closeSheet()" aria-label="Close" class="hit-44 pressable"><span class="w-8 h-8 rounded-full surface-muted flex items-center justify-center text-sm">✕</span></button>
           </div>
-          <p class="text-xs text-[#625d57] leading-relaxed">Share a verified link with your property agent or incoming homeowner. Coverage transfers in full.</p>
-          <div class="rounded-xl bg-[#f4f0e9] px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
-            <span class="font-mono text-[#4a4744] truncate">reztnrelax.com/verify/${w.certId}</span>
-            <button onclick="copyVerifyLink()" class="px-3 py-1.5 rounded-lg bg-[#1e1e1e] text-[#dccba9] font-medium shrink-0">Copy</button>
+          <p class="text-xs leading-relaxed" style="color: var(--ink-secondary)">Share a verified link with your property agent or incoming homeowner. Coverage passes in full with zero transfer fee.</p>
+          <div class="rounded-2xl surface-muted px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <span class="font-mono-data truncate" style="color: var(--ink)">reztnrelax.com/verify/${w.certId}</span>
+            <button onclick="copyVerifyLink()" class="min-h-[36px] px-3 rounded-xl bg-[#161513] text-[#e0cfa9] font-semibold shrink-0 pressable">Copy</button>
           </div>
-          <button onclick="closeModal(); showToast('Transfer invitation prepared')" class="w-full py-3 rounded-xl border border-[#1e1e1e]/15 bg-white text-xs font-semibold text-[#1e1e1e]">
+          <button onclick="closeSheet(); showToast('Transfer invite link ready')" class="w-full min-h-[48px] rounded-2xl border text-xs font-semibold pressable" style="border-color: var(--border-strong); color: var(--ink)">
             Initiate Homeowner Transfer
           </button>
         </div>
@@ -1613,44 +2350,55 @@
 
     function copyVerifyLink() {
       if (navigator.clipboard) navigator.clipboard.writeText(`https://reztnrelax.com/verify/${state.warranty.certId}`).catch(() => {});
-      closeModal();
+      closeSheet();
       showToast("Verification link copied");
     }
 
-    // ==============================================
-    // GLOBAL SHEETS: CHAT, SCHEDULE, MATERIALS, NOTIFICATIONS, PROFILE
-    // ==============================================
-    function openChatModal() {
+    // ============================================================
+    // CONCIERGE SHEETS: DESIGNER CHAT, SCHEDULE, MATERIALS, PROJECT, PROFILE
+    // ============================================================
+    function openChatSheet() {
       const msgsHtml = state.chatMessages.map(m => `
         <div class="flex flex-col ${m.from === "client" ? "items-end" : "items-start"}">
-          <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
-            m.from === "client" ? "bg-[#1e1e1e] text-white" : "bg-[#f0ebe1] text-[#1e1e1e]"
+          <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed" style="${
+            m.from === "client" ? "background: #161513; color: #f6f3ec;" : "background: var(--surface-2); color: var(--ink);"
           }">
-            ${m.from !== "client" ? `<div class="text-[10px] font-semibold text-[#7a5c28] mb-0.5">${m.name}</div>` : ""}
+            ${m.from !== "client" ? `<div class="text-[11px] font-semibold mb-0.5" style="color: var(--accent)">${m.name}</div>` : ""}
             ${m.text}
           </div>
-          <span class="text-[10px] text-[#736d66] mt-0.5 px-1">${m.time}</span>
+          <span class="text-[10px] mt-1 px-1" style="color: var(--ink-muted)">${m.time}</span>
         </div>
       `).join("");
 
-      openModal(`
+      const quickReplies = ["Carpentry update?", "Site visit this week?", "Send paint swatch"];
+
+      openSheet(`
         <div class="space-y-3">
-          <div class="flex items-center justify-between pb-2 border-b border-[#1e1e1e]/8">
+          <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: var(--border)">
             <div>
-              <h3 class="text-sm font-semibold text-[#1e1e1e]">Shawn &amp; Annie</h3>
-              <div class="text-[11px] text-[#1f6b32] flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#1f6b32]"></span> Online · Meyer Road Team</div>
+              <h3 class="text-base font-semibold" style="color: var(--ink)">Shawn &amp; Annie</h3>
+              <div class="text-xs flex items-center gap-1.5" style="color: var(--success-ink)"><span class="w-2 h-2 rounded-full bg-[#1f8a3c]"></span>Online · Meyer Road Designers</div>
             </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+            <button onclick="closeSheet()" aria-label="Close" class="hit-44 pressable"><span class="w-8 h-8 rounded-full surface-muted flex items-center justify-center text-sm">✕</span></button>
           </div>
-          <div class="space-y-2.5 max-h-[270px] overflow-y-auto no-scrollbar py-1">
+          <div class="space-y-3 max-h-[260px] overflow-y-auto no-scrollbar py-1" style="overscroll-behavior: contain;">
             ${msgsHtml}
           </div>
-          <div class="flex gap-1.5 pt-1">
-            <input id="chat-input" type="text" placeholder="Message Shawn & Annie..." class="flex-1 rounded-xl border border-[#1e1e1e]/15 bg-white px-3 py-2.5 text-xs focus:outline-none focus:border-[#a8813f]" onkeydown="if(event.key==='Enter') sendChatMessage()" />
-            <button onclick="sendChatMessage()" class="px-3.5 py-2.5 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold">Send</button>
+          <div class="flex flex-wrap gap-1.5">
+            ${quickReplies.map(q => `<button onclick="sendQuickChat('${q}')" class="min-h-[34px] px-3 rounded-full text-xs font-medium pressable" style="background: var(--surface-2); color: var(--ink-secondary)">${q}</button>`).join("")}
+          </div>
+          <div class="flex gap-2 pt-1">
+            <input id="chat-input" type="text" enterkeyhint="send" placeholder="Message Shawn & Annie…" class="flex-1 min-h-[44px] rounded-xl border px-3.5" style="background: var(--surface); border-color: var(--border-strong)" onkeydown="if(event.key==='Enter') sendChatMessage()" />
+            <button onclick="sendChatMessage()" class="min-h-[44px] px-4 rounded-xl bg-[#161513] text-[#e0cfa9] text-xs font-semibold pressable">Send</button>
           </div>
         </div>
       `);
+    }
+
+    function sendQuickChat(txt) {
+      const inp = document.getElementById("chat-input");
+      if (inp) inp.value = txt;
+      sendChatMessage();
     }
 
     function sendChatMessage() {
@@ -1659,39 +2407,39 @@
       if (!text) return;
       state.chatMessages.push({ from: "client", name: "You", time: "Just now", text });
       saveState();
-      openChatModal();
+      openChatSheet();
       setTimeout(() => {
-        state.chatMessages.push({ from: "designer", name: "Shawn", time: "Just now", text: "Noted! I'll check with our site supervisor at Meyer Road and update your feed shortly." });
+        state.chatMessages.push({ from: "designer", name: "Shawn", time: "Just now", text: "Got it! Checking with our Meyer Road site supervisor now and will upload a photo update shortly." });
         saveState();
-        if (!document.getElementById("modal-backdrop").classList.contains("hidden")) openChatModal();
-      }, 900);
+        if (sheetBackdrop.classList.contains("open")) openChatSheet();
+      }, 950);
     }
 
-    function openScheduleModal() {
+    function openScheduleSheet() {
       const visits = [
         { day: "THU 19 MAR", time: "10:00 AM", task: "Defect #12 wardrobe edge rectification", crew: "Carpentry Team" },
-        { day: "FRI 20 MAR", time: "2:00 PM", task: "Kitchen island marble seam & final carpentry check", crew: "Shawn & Supervisor" },
-        { day: "SUN 22 MAR", time: "9:30 AM", task: "Low-VOC Nippon matte painting begins", crew: "Painting Crew" },
-        { day: "SAT 28 MAR", time: "11:00 AM", task: "Joint handover walkthrough & key collection", crew: "Shawn & Annie" }
+        { day: "FRI 20 MAR", time: "2:00 PM", task: "Kitchen island seam & carpentry QA", crew: "Shawn & Site Supervisor" },
+        { day: "SUN 22 MAR", time: "9:30 AM", task: "Low-VOC Nippon matte painting", crew: "Painting Crew" },
+        { day: "SAT 28 MAR", time: "11:00 AM", task: "Joint handover walkthrough & keys", crew: "Shawn & Annie" }
       ];
-      openModal(`
-        <div class="space-y-3.5">
+      openSheet(`
+        <div class="space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-xs uppercase tracking-[0.12em] text-[#a8813f] font-semibold">Site Calendar</div>
-              <h3 class="text-base font-semibold text-[#1e1e1e]">Upcoming Visits</h3>
+              <div class="text-xs font-semibold" style="color: var(--accent)">Site Calendar</div>
+              <h3 class="text-base font-semibold" style="color: var(--ink)">Upcoming Visits</h3>
             </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+            <button onclick="closeSheet()" aria-label="Close" class="hit-44 pressable"><span class="w-8 h-8 rounded-full surface-muted flex items-center justify-center text-sm">✕</span></button>
           </div>
           <div class="space-y-2.5">
             ${visits.map(v => `
-              <div class="rounded-xl bg-white border border-[#1e1e1e]/8 p-3 space-y-1">
-                <div class="flex items-center justify-between text-[11px] font-semibold">
-                  <span class="text-[#a8813f]">${v.day}</span>
-                  <span class="text-[#736d66]">${v.time}</span>
+              <div class="card-surface rounded-2xl p-3.5 space-y-1">
+                <div class="flex items-center justify-between text-xs font-semibold">
+                  <span style="color: var(--accent)">${v.day}</span>
+                  <span style="color: var(--ink-muted)">${v.time}</span>
                 </div>
-                <div class="text-xs font-semibold text-[#1e1e1e]">${v.task}</div>
-                <div class="text-[11px] text-[#736d66]">${v.crew}</div>
+                <div class="text-sm font-semibold" style="color: var(--ink)">${v.task}</div>
+                <div class="text-xs" style="color: var(--ink-muted)">${v.crew}</div>
               </div>
             `).join("")}
           </div>
@@ -1699,28 +2447,31 @@
       `);
     }
 
-    function openMaterialsModal() {
+    function openMaterialsSheet() {
       const specs = [
-        { area: "Living Feature Wall", spec: "Lamitak American Walnut Fluted (WY 5249D)", care: "Wipe with damp microfibre cloth." },
-        { area: "Kitchen & Island", spec: "Honed Roman Travertine & Calacatta Quartz", care: "Re-seal stone every 18 months." },
-        { area: "Bedroom Wardrobes", spec: "Matte Taupe Anti-Fingerprint + Blum Soft-Close", care: "Lifetime mechanism warranty covered." },
-        { area: "Walls & Ceilings", spec: "Nippon Vinilex 5000 Low-VOC · Sail White", care: "Touch-up tin provided at handover." }
+        { area: "Living Feature Wall", spec: "Lamitak American Walnut Fluted (WY 5249D)", swatch: "#5a3d2b", care: "Wipe with damp microfibre cloth." },
+        { area: "Dry Kitchen & Island", spec: "Honed Roman Travertine & Calacatta Quartz", swatch: "#dfd6c7", care: "Re-seal natural stone every 18 months." },
+        { area: "Bedroom Wardrobes", spec: "Matte Taupe Anti-Fingerprint · Blum Hinges", swatch: "#7c7268", care: "Lifetime mechanism warranty covered." },
+        { area: "Walls & Ceilings", spec: "Nippon Vinilex 5000 Low-VOC · Sail White", swatch: "#f2efe9", care: "Spare touch-up tin provided at handover." }
       ];
-      openModal(`
-        <div class="space-y-3.5">
+      openSheet(`
+        <div class="space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-xs uppercase tracking-[0.12em] text-[#a8813f] font-semibold">Material Passport</div>
-              <h3 class="text-base font-semibold text-[#1e1e1e]">Meyer Road Specs</h3>
+              <div class="text-xs font-semibold" style="color: var(--accent)">Material Passport</div>
+              <h3 class="text-base font-semibold" style="color: var(--ink)">Approved Specifications</h3>
             </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+            <button onclick="closeSheet()" aria-label="Close" class="hit-44 pressable"><span class="w-8 h-8 rounded-full surface-muted flex items-center justify-center text-sm">✕</span></button>
           </div>
           <div class="space-y-2.5">
             ${specs.map(s => `
-              <div class="rounded-xl bg-white border border-[#1e1e1e]/8 p-3 space-y-1">
-                <div class="text-[11px] uppercase tracking-wider text-[#736d66] font-semibold">${s.area}</div>
-                <div class="text-xs font-semibold text-[#1e1e1e]">${s.spec}</div>
-                <div class="text-[11px] text-[#7a5c28]">Care: ${s.care}</div>
+              <div class="card-surface rounded-2xl p-3.5 flex items-center gap-3.5">
+                <span class="w-11 h-11 rounded-xl shrink-0 border shadow-inner" style="background: ${s.swatch}; border-color: var(--border-strong)"></span>
+                <div class="min-w-0 space-y-0.5">
+                  <div class="text-xs font-medium" style="color: var(--ink-muted)">${s.area}</div>
+                  <div class="text-xs font-semibold" style="color: var(--ink)">${s.spec}</div>
+                  <div class="text-[11px]" style="color: var(--accent)">${s.care}</div>
+                </div>
               </div>
             `).join("")}
           </div>
@@ -1728,21 +2479,44 @@
       `);
     }
 
-    function openNotificationsModal() {
+    function openProjectSwitcher() {
+      openSheet(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold" style="color: var(--ink)">Your Renovation</h3>
+            <button onclick="closeSheet()" aria-label="Close" class="hit-44 pressable"><span class="w-8 h-8 rounded-full surface-muted flex items-center justify-center text-sm">✕</span></button>
+          </div>
+          <div class="rounded-2xl bg-[#161513] text-[#f6f3ec] p-4 flex items-center gap-3.5 border border-[#e0cfa9]/25">
+            <img src="${IMAGES.meyer}" alt="Meyer Road" class="w-14 h-14 rounded-xl object-cover shrink-0" />
+            <div class="min-w-0">
+              <div class="text-sm font-semibold">Meyer Road</div>
+              <div class="text-xs text-white/65">District 15 · Week 6 of 8</div>
+              <div class="text-xs text-[#e0cfa9] mt-0.5">Lead Designers: Shawn &amp; Annie</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="closeSheet(); openChatSheet()" class="min-h-[46px] rounded-2xl card-surface text-xs font-semibold pressable" style="color: var(--ink)">Message Team</button>
+            <button onclick="closeSheet(); openScheduleSheet()" class="min-h-[46px] rounded-2xl card-surface text-xs font-semibold pressable" style="color: var(--ink)">Site Calendar</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openNotificationsSheet() {
       state.notifications.forEach(n => n.unread = false);
       saveState();
-      renderBadges();
-      openModal(`
+      renderChrome();
+      openSheet(`
         <div class="space-y-3.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-semibold text-[#1e1e1e]">Notifications</h3>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#f0ebe1] text-sm flex items-center justify-center">✕</button>
+            <h3 class="text-base font-semibold" style="color: var(--ink)">Notifications</h3>
+            <button onclick="closeSheet()" aria-label="Close" class="hit-44 pressable"><span class="w-8 h-8 rounded-full surface-muted flex items-center justify-center text-sm">✕</span></button>
           </div>
           <div class="space-y-2">
             ${state.notifications.map(n => `
-              <button onclick="closeModal(); selectTab(${n.tab})" class="w-full text-left rounded-xl bg-white border border-[#1e1e1e]/8 hover:border-[#a8813f]/50 p-3 space-y-0.5 transition">
-                <div class="text-xs font-semibold text-[#1e1e1e]">${n.title}</div>
-                <div class="text-[11px] text-[#736d66]">${n.sub}</div>
+              <button onclick="closeSheet(); selectTab(${n.tab})" class="w-full text-left card-surface rounded-2xl p-3.5 space-y-0.5 pressable hover-lift">
+                <div class="text-sm font-semibold" style="color: var(--ink)">${n.title}</div>
+                <div class="text-xs" style="color: var(--ink-muted)">${n.sub}</div>
               </button>
             `).join("")}
           </div>
@@ -1750,50 +2524,80 @@
       `);
     }
 
-    function openProfileModal() {
+    function openProfileSheet() {
       const w = state.warranty;
-      openModal(`
+      openSheet(`
         <div class="space-y-4">
-          <div class="rounded-2xl bg-[#181715] p-4 flex items-center justify-between">
-            <img src="${IMAGES.wordmark}" alt="Rezt+Relax" class="h-9 w-auto object-contain" />
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 text-white text-sm flex items-center justify-center">✕</button>
+          <div class="rounded-2xl bg-[#141311] p-4 flex items-center justify-between border border-[#e0cfa9]/20">
+            <img src="${IMAGES.wordmark}" alt="Rezt+Relax" class="h-10 w-auto object-contain" />
+            <button onclick="closeSheet()" aria-label="Close" class="hit-44 pressable"><span class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center text-sm">✕</span></button>
           </div>
+
           <div class="flex items-center gap-3 px-1">
-            <div class="w-10 h-10 rounded-full bg-[#1e1e1e] text-[#dccba9] font-semibold text-sm flex items-center justify-center">LK</div>
+            <div class="w-11 h-11 rounded-full bg-[#161513] text-[#e0cfa9] font-semibold text-sm flex items-center justify-center">LK</div>
             <div>
-              <h3 class="text-base font-semibold text-[#1e1e1e]">${w.owner}</h3>
-              <div class="text-xs text-[#736d66]">${w.property}</div>
+              <div class="text-base font-semibold" style="color: var(--ink)">${w.owner}</div>
+              <div class="text-xs" style="color: var(--ink-muted)">${w.property}</div>
             </div>
           </div>
-          <div class="rounded-xl bg-[#f4f0e9] p-3.5 space-y-2 text-xs">
-            <div class="flex justify-between"><span class="text-[#625d57]">Designers</span><span class="font-medium text-[#1e1e1e]">${w.designers}</span></div>
-            <div class="flex justify-between"><span class="text-[#625d57]">Accreditation</span><span class="font-medium text-[#7a5c28]">CaseTrust-RCMA</span></div>
-            <div class="flex justify-between"><span class="text-[#625d57]">Warranty ID</span><span class="font-mono text-[#1e1e1e]">${w.certId}</span></div>
+
+          <!-- Appearance Toggle (Warm Linen Light vs Obsidian Dark) -->
+          <div class="card-surface rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-semibold" style="color: var(--ink-secondary)">Appearance</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="applyTheme('light'); openProfileSheet()" class="min-h-[42px] rounded-xl text-xs font-semibold pressable" style="${state.theme === "light" ? "background: var(--ink); color: var(--bg);" : "background: var(--surface-2); color: var(--ink-secondary);"}">Warm Linen</button>
+              <button onclick="applyTheme('dark'); openProfileSheet()" class="min-h-[42px] rounded-xl text-xs font-semibold pressable" style="${state.theme === "dark" ? "background: var(--ink); color: var(--bg);" : "background: var(--surface-2); color: var(--ink-secondary);"}">Obsidian Dark</button>
+            </div>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="resetAppData()" class="py-2.5 rounded-xl border border-[#1e1e1e]/15 bg-white text-xs font-semibold text-[#625d57]">Reset Demo</button>
-            <button onclick="closeModal()" class="py-2.5 rounded-xl bg-[#1e1e1e] text-[#dccba9] text-xs font-semibold uppercase tracking-wider">Done</button>
+
+          <!-- Workspace Role Toggle (Client vs Site Team) -->
+          <div class="card-surface rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-semibold" style="color: var(--ink-secondary)">Workspace Mode</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="setRole('client'); openProfileSheet()" class="min-h-[42px] rounded-xl text-xs font-semibold pressable" style="${state.role === "client" ? "background: var(--ink); color: var(--bg);" : "background: var(--surface-2); color: var(--ink-secondary);"}">Homeowner</button>
+              <button onclick="setRole('team'); openProfileSheet()" class="min-h-[42px] rounded-xl text-xs font-semibold pressable" style="${state.role === "team" ? "background: var(--ink); color: var(--bg);" : "background: var(--surface-2); color: var(--ink-secondary);"}">Site Team</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="resetAppData()" class="min-h-[46px] rounded-2xl border text-xs font-semibold pressable" style="border-color: var(--border-strong); color: var(--ink-secondary)">Reset Demo</button>
+            <button onclick="closeSheet()" class="min-h-[46px] rounded-2xl bg-[#161513] text-[#e0cfa9] text-xs font-semibold tracking-wider uppercase pressable">Done</button>
           </div>
         </div>
       `);
     }
 
+    function resetAppData() {
+      const keepTheme = state.theme;
+      state = createInitialState();
+      state.theme = keepTheme;
+      saveState();
+      closeSheet();
+      renderAll();
+      showToast("App reset to initial Meyer Road state");
+    }
+
     function renderContent() {
-      if (state.activeTab === 0) contentEl.innerHTML = renderProgressScreen();
-      else if (state.activeTab === 1) contentEl.innerHTML = renderMilestonesScreen();
-      else if (state.activeTab === 2) contentEl.innerHTML = renderDefectsScreen();
-      else contentEl.innerHTML = renderWarrantyScreen();
+      if (state.activeTab === 0) {
+        contentEl.innerHTML = renderProgressScreen();
+        bindBeforeAfterDrag();
+      } else if (state.activeTab === 1) {
+        contentEl.innerHTML = renderMilestonesScreen();
+      } else if (state.activeTab === 2) {
+        contentEl.innerHTML = renderDefectsScreen();
+      } else {
+        contentEl.innerHTML = renderWarrantyScreen();
+      }
     }
 
     function renderAll() {
-      renderRoleButtons();
+      renderChrome();
       renderContent();
-      renderBottomNav();
     }
 
     renderAll();
 
-    // Service Worker & iOS Install Banner
+    // Service Worker & iOS Install Prompt
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
     }
